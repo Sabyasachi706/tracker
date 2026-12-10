@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T10:56:54.676Z"
+    "updatedAt": "2026-12-10T10:59:43.516Z"
   },
   "users": [
     {
@@ -49,18 +49,7 @@
       "createdAt": "2026-12-10T10:47:07.089Z"
     }
   ],
-  "contributions": [
-    {
-      "id": "C-BV9M93B9",
-      "groupId": "EXP-AC3MM2",
-      "userId": "U-RASZD968",
-      "amount": 5000,
-      "note": "",
-      "date": "2026-12-10",
-      "createdBy": "U-RASZD968",
-      "createdAt": "2026-12-10T10:53:21.871Z"
-    }
-  ],
+  "contributions": [],
   "expenses": [
     {
       "id": "E-CFQTQ4TY",
