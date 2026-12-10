@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:29:48.768Z"
+    "updatedAt": "2026-12-10T11:30:02.282Z"
   },
   "users": [
     {
@@ -145,6 +145,21 @@
       "totalCost": null,
       "createdBy": "U-98R6PFVT",
       "createdAt": "2026-12-10T11:28:19.071Z"
+    },
+    {
+      "id": "E-DZMWQBA3",
+      "groupId": "EXP-3K6SKQ",
+      "description": "Gg",
+      "amount": 500,
+      "paidBy": "U-98R6PFVT",
+      "categories": [
+        "Activities"
+      ],
+      "date": "2026-12-10",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-98R6PFVT",
+      "createdAt": "2026-12-10T11:30:01.539Z"
     }
   ],
   "transfers": [
