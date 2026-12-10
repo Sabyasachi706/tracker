@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:16:52.262Z"
+    "updatedAt": "2026-12-10T11:26:07.875Z"
   },
   "users": [
     {
@@ -31,6 +31,15 @@
       "salt": "4e7b92bba28373e3847b50127b399bf1",
       "hash": "9b3f7f121d4a57d5fec45ac960f8cf717bcfc050c9eec08fafa05c05f62b8997",
       "createdAt": "2026-12-10T10:50:24.793Z"
+    },
+    {
+      "id": "U-4DUW2ZM9",
+      "username": "srabani",
+      "name": "Srabani",
+      "role": "user",
+      "salt": "8e8abefb18b902b8d7b98c29c35eadf1",
+      "hash": "04c08b572472f4552514bdd547cc0362389061ee2b1093d52885574426c6937b",
+      "createdAt": "2026-12-10T11:26:07.132Z"
     }
   ],
   "groups": [
