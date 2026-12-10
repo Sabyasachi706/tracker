@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:29:16.087Z"
+    "updatedAt": "2026-12-10T11:29:48.768Z"
   },
   "users": [
     {
@@ -77,6 +77,18 @@
       ],
       "status": "open",
       "createdAt": "2026-12-10T11:28:02.907Z"
+    },
+    {
+      "id": "EXP-3K6SKQ",
+      "name": "Gg",
+      "description": "",
+      "currency": "INR",
+      "ownerId": "U-98R6PFVT",
+      "members": [
+        "U-98R6PFVT"
+      ],
+      "status": "open",
+      "createdAt": "2026-12-10T11:29:48.020Z"
     }
   ],
   "contributions": [],
