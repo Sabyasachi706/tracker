@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:29:02.429Z"
+    "updatedAt": "2026-12-10T11:29:16.087Z"
   },
   "users": [
     {
@@ -133,21 +133,6 @@
       "totalCost": null,
       "createdBy": "U-98R6PFVT",
       "createdAt": "2026-12-10T11:28:19.071Z"
-    },
-    {
-      "id": "E-QRPW4A28",
-      "groupId": "EXP-AC3MM2",
-      "description": "try",
-      "amount": 1,
-      "paidBy": "pool",
-      "categories": [
-        "Hotel"
-      ],
-      "date": "2026-12-10",
-      "isAdvance": false,
-      "totalCost": null,
-      "createdBy": "U-RASZD968",
-      "createdAt": "2026-12-10T11:29:01.576Z"
     }
   ],
   "transfers": [
