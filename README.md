@@ -62,7 +62,30 @@ DELETE FROM contributions WHERE id='C-TTUJJ7GF'
 4. Open the site → **Settings** → paste the key → *Save & reconnect*.
 5. **Register**. The first account becomes the **superadmin**.
    (Or create it from the command line: `node scripts/gitdb.mjs create-admin <username> "<Full Name>"`.)
-6. Send the write key to your members **privately**. Each person pastes it once in *Settings* (or on the *Create account* screen) on each device they use.
+6. Go to **Admin → Automatic access → Set up**. Paste the key once, choose an **invite code**, and confirm with your password.
+   Then share only the invite code. New people enter it when they sign up. Existing members get the key automatically when they log in; members who joined before this was set up enter the invite code once.
+
+### Automatic access (`data/keyring.json`)
+
+The write key is never stored in plain text: the repo is public, so a plain key would be readable by anyone (and GitHub would revoke it).
+Instead `data/keyring.json` holds only encrypted values (AES-256-GCM):
+
+| Field | What it is |
+|---|---|
+| `token` | The GitHub write key, encrypted with a random *group key*. `null` when access is switched off. |
+| `invite` | The group key, encrypted with the invite code (for new sign-ups). |
+| `users` | One copy of the group key per member, encrypted with a key derived from that member's password (PBKDF2, 150 000 rounds). |
+
+- **Log in** → your password unlocks your copy → the key is put in this browser. **Log out** removes it again.
+- **Turn off access** (Admin page) sets `token` to `null`. Sign-ups stop, and every browser drops the key on its next visit.
+- **Turn on / Replace the key** stores a new key. Everyone picks it up automatically.
+- **Change invite code** stops the old code working for new sign-ups.
+- **Reset access** makes a new group key. Every other member enters the new invite code once.
+
+Limits to know:
+- Anyone with the invite code can sign up and get write access. Treat the code like a password and change it if it spreads.
+- The encrypted copies are public, so a weak member password could be guessed offline to recover the key. Use good passwords.
+- Turning access off stops the app from handing out the key. Someone who copied the raw key out of their browser could still use it. For a hard stop, **delete the token on GitHub** and later turn access back on with a new one.
 
 > Want to try it first? Open the site anywhere other than `github.io` (or pick *This browser only* in Settings).
 > It runs in **local try-out mode** and keeps data in your browser only.

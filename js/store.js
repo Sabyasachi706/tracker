@@ -117,26 +117,67 @@ class Store {
     return !!(getToken() && c.owner && c.repo);
   }
 
-  apiUrl() {
+  apiUrl(path = this.config.path) {
     const c = this.config;
-    return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path.split('/').map(encodeURIComponent).join('/')}`;
+    return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
   }
 
-  headers() {
+  headers(auth = true) {
     const h = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
     const t = getToken();
-    if (t) h.Authorization = `Bearer ${t}`;
+    if (t && auth) h.Authorization = `Bearer ${t}`;
     return h;
   }
 
-  async fetchRemote() {
+  /** Read any JSON file of the repo → { json (null if missing), sha }. */
+  async readFile(path, { auth = true } = {}) {
     const c = this.config;
-    const res = await fetch(`${this.apiUrl()}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`, { headers: this.headers(), cache: 'no-store' });
-    if (res.status === 404) return { db: emptyDb(), sha: null }; // file not created yet
+    const res = await fetch(`${this.apiUrl(path)}?ref=${encodeURIComponent(c.branch)}&t=${Date.now()}`, { headers: this.headers(auth), cache: 'no-store' });
+    if (res.status === 404) return { json: null, sha: null }; // file not created yet
     if (!res.ok) throw new Error(`GitHub read failed (${res.status}). Check repo/branch/token in Settings.`);
     const body = await res.json();
     const text = body.content ? b64decode(body.content) : await (await fetch(body.download_url, { cache: 'no-store' })).text();
-    return { db: normalize(JSON.parse(text || '{}')), sha: body.sha };
+    return { json: JSON.parse(text || 'null'), sha: body.sha };
+  }
+
+  /**
+   * Change one JSON file as one commit. `fn(draft)` edits a fresh copy of the
+   * latest file and may throw to abort. On a conflict the file is re-read and
+   * `fn` re-applied. Needs a write token in this browser.
+   */
+  async writeFile(path, statement, fn, empty = () => ({})) {
+    const c = this.config;
+    if (!(getToken() && c.owner && c.repo)) throw new Error('This browser is read-only. Add a write token in Settings to save changes.');
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const fresh = await this.readFile(path);
+      const draft = fresh.json ? clone(fresh.json) : empty();
+      const result = fn(draft);
+      const res = await fetch(this.apiUrl(path), {
+        method: 'PUT',
+        headers: { ...this.headers(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: statement,
+          content: b64encode(JSON.stringify(draft, null, 2) + '\n'),
+          branch: c.branch,
+          ...(fresh.sha ? { sha: fresh.sha } : {}),
+        }),
+      });
+      if (res.ok) {
+        const body = await res.json();
+        return { result, draft, sha: body.content?.sha || null, commit: { statement, sha: body.commit?.sha, url: body.commit?.html_url } };
+      }
+      if (res.status === 409 || res.status === 422) continue; // stale sha → retry on latest
+      const err = await res.json().catch(() => ({}));
+      if (res.status === 401) throw new Error('GitHub rejected the token (401). It may have been removed or replaced.');
+      if (res.status === 403 || res.status === 404) throw new Error(`Token cannot write to ${c.owner}/${c.repo} (${res.status}). It needs "Contents: read & write".`);
+      throw new Error(err.message || `GitHub write failed (${res.status})`);
+    }
+    throw new Error('Too many simultaneous edits — please try again.');
+  }
+
+  async fetchRemote() {
+    const r = await this.readFile(this.config.path);
+    return { db: normalize(r.json || {}), sha: r.sha };
   }
 
   async fetchStatic() {
@@ -183,37 +224,18 @@ class Store {
       this.lastCommit = { statement, local: true };
       return result;
     }
-    if (!this.canWrite()) throw new Error('This browser is read-only. Add a write token in Settings to save changes.');
-
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const fresh = await this.fetchRemote();
-      const draft = clone(fresh.db);
+    const out = await this.writeFile(c.path, statement, (raw) => {
+      const draft = normalize(raw);
       const result = fn(draft);
       draft.meta = { ...draft.meta, updatedAt: new Date().toISOString() };
-      const res = await fetch(this.apiUrl(), {
-        method: 'PUT',
-        headers: { ...this.headers(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: statement,
-          content: b64encode(JSON.stringify(draft, null, 2) + '\n'),
-          branch: c.branch,
-          ...(fresh.sha ? { sha: fresh.sha } : {}),
-        }),
-      });
-      if (res.ok) {
-        const body = await res.json();
-        this.db = draft;
-        this.sha = body.content?.sha || null;
-        this.lastCommit = { statement, sha: body.commit?.sha, url: body.commit?.html_url };
-        return result;
-      }
-      if (res.status === 409 || res.status === 422) continue; // stale sha → retry on latest
-      const err = await res.json().catch(() => ({}));
-      if (res.status === 401) throw new Error('GitHub rejected the token (401). Update it in Settings.');
-      if (res.status === 403 || res.status === 404) throw new Error(`Token cannot write to ${c.owner}/${c.repo} (${res.status}). It needs "Contents: read & write".`);
-      throw new Error(err.message || `GitHub write failed (${res.status})`);
-    }
-    throw new Error('Too many simultaneous edits — please try again.');
+      Object.keys(raw).forEach((k) => delete raw[k]);
+      Object.assign(raw, draft);
+      return result;
+    }, emptyDb);
+    this.db = normalize(out.draft);
+    this.sha = out.sha;
+    this.lastCommit = out.commit;
+    return out.result;
   }
 
   // --- SQL-like API ---------------------------------------------------------

@@ -1,6 +1,7 @@
 import { store, getConfig, saveConfig, getToken, setToken } from './store.js';
 import { hashPassword, verifyPassword, validatePassword, validateUsername } from './auth.js';
 import { summarize, money, categoriesOf } from './split.js';
+import * as access from './keyring.js';
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -249,7 +250,13 @@ function renderChrome(u, r) {
   if (cfg.mode === 'local') {
     banner = `<div class="banner"><span>🧪 <b>Local try-out mode</b> — data stays in this browser only.</span>${u ? '<a class="btn small" href="#/settings">Connect GitHub</a>' : ''}</div>`;
   } else if (!store.canWrite()) {
-    banner = `<div class="banner warn"><span>🔒 <b>Read-only.</b> You can browse, but saving needs a write key for <span class="mono">${esc(cfg.owner || '?')}/${esc(cfg.repo || '?')}</span> on this device.</span><a class="btn small" href="#/settings">Add write key</a></div>`;
+    if (access.isOn() && u) {
+      banner = `<div class="banner warn"><span>🔒 <b>Read-only on this device.</b> Enter the invite code once to get saving access.</span><button class="btn small" data-act="enter-invite">Enter invite code</button></div>`;
+    } else if (access.loadedOff() && u) {
+      banner = `<div class="banner warn"><span>⏸️ <b>Saving is switched off</b> by the superadmin. You can still browse.</span>${isAdmin(u) ? '<a class="btn small" href="#/admin">Turn it on</a>' : ''}</div>`;
+    } else if (u) {
+      banner = `<div class="banner warn"><span>🔒 <b>Read-only.</b> Saving needs a write key for <span class="mono">${esc(cfg.owner || '?')}/${esc(cfg.repo || '?')}</span> on this device.</span><a class="btn small" href="#/settings">Add write key</a></div>`;
+    }
   }
   $('#banner').innerHTML = banner;
 }
@@ -281,11 +288,17 @@ function viewLogin() {
 
 function viewRegister() {
   const first = store.db.users.length === 0;
+  const needInvite = !store.canWrite() && access.inviteOpen();
+  const closed = !store.canWrite() && !needInvite;
   return authShell(`
     <h2>Create account</h2>
     ${first ? '<p class="small muted">This is the first account, so it will be the <b>superadmin</b>.</p>' : ''}
-    ${!store.canWrite() ? `<p class="note warn">Registering saves to the shared database, which needs a write key on this device. Ask your superadmin for one and add it in <a href="#/settings">Settings</a>${me() ? '' : ' (available after the key is added — use the link below)'}.</p><p class="small"><button class="btn small" type="button" data-act="connect-dialog">Add write key</button></p>` : ''}
+    ${needInvite ? '<p class="note">Ask the group admin for the <b>invite code</b>. You only need it once.</p>' : ''}
+    ${closed ? (access.loadedOff() && !first
+      ? '<p class="note warn">Sign-ups are switched off right now. Ask the superadmin.</p>'
+      : `<p class="note warn">${first ? 'Creating the first (superadmin) account needs a GitHub write key on this device.' : 'Sign-ups need access from the superadmin.'}</p><p class="small"><button class="btn small" type="button" data-act="connect-dialog">Add write key</button></p>`) : ''}
     <form id="register-form" novalidate>
+      ${needInvite ? fieldHtml({ name: 'invite', label: 'Invite code', required: true, autocomplete: 'off' }) : ''}
       ${fieldHtml({ name: 'name', label: 'Your name', required: true, autocomplete: 'name', maxlength: 40 })}
       ${fieldHtml({ name: 'username', label: 'Username', required: true, autocomplete: 'username', hint: 'Lowercase letters, numbers, . _ - (3–24)', maxlength: 24 })}
       ${fieldHtml({ name: 'password', label: 'Password', type: 'password', required: true, autocomplete: 'new-password', hint: 'At least 8 characters' })}
@@ -296,14 +309,38 @@ function viewRegister() {
     <p class="small muted" style="margin:14px 0 0;text-align:center">Already registered? <a href="#/login">Log in</a></p>`);
 }
 
+/** Offer the invite code to a logged-in user whose browser has no saving access yet. */
+function askInvite(user, password) {
+  openForm({
+    title: 'Get saving access',
+    intro: 'Enter the invite code from the group admin. You only need it once — after this, logging in gives you access automatically.',
+    fields: [
+      { name: 'invite', label: 'Invite code', required: true, autocomplete: 'off' },
+      ...(password ? [] : [{ name: 'password', label: 'Your password', type: 'password', required: true, autocomplete: 'current-password', hint: 'So your access is saved with your account.' }]),
+    ],
+    submit: 'Unlock',
+    onSubmit: async (v) => {
+      const pw = password || v.password;
+      if (!password && !(await verifyPassword(pw, user))) throw new Error('Your password is wrong.');
+      await access.unlockWithInvite(v.invite);
+      await access.saveEntry(user.id, pw);
+      await store.load();
+      committed('Saving access unlocked', 'Next time it happens automatically when you log in');
+    },
+  });
+}
+
 async function doLogin(form) {
   const v = Object.fromEntries(new FormData(form));
   const user = store.db.users.find((u) => u.username === String(v.username).trim().toLowerCase());
   if (!user || !(await verifyPassword(v.password, user))) throw new Error('Wrong username or password.');
   if (user.disabled) throw new Error('This account is disabled. Contact the superadmin.');
   localStorage.setItem(SESSION, user.id);
+  const unlocked = await access.unlockAtLogin(user, v.password);
+  if (unlocked === 'ok') await store.load().catch(() => {});
   toast(`Welcome back, ${esc(user.name)}!`);
   go('#/home');
+  if (unlocked === 'need-invite') askInvite(user, v.password);
 }
 
 async function doRegister(form) {
@@ -315,6 +352,8 @@ async function doRegister(form) {
   if (bad) throw new Error(bad);
   if (v.password !== v.confirm) throw new Error('Passwords do not match.');
   if (store.db.users.some((u) => u.username === username)) throw new Error('That username is taken.');
+  if (v.invite !== undefined) await access.unlockWithInvite(v.invite);
+  if (!store.canWrite()) throw new Error('Sign-ups are closed right now. Ask the superadmin.');
   const { salt, hash } = await hashPassword(v.password);
   const row = { id: rid('U'), username, name, role: store.db.users.length ? 'user' : 'superadmin', salt, hash, createdAt: nowIso() };
   await store.mutate(`INSERT INTO users (id, username, name, role) VALUES ('${row.id}', '${username}', '${name.replace(/'/g, "''")}', '${row.role}')`, (d) => {
@@ -324,6 +363,7 @@ async function doRegister(form) {
     return row;
   });
   localStorage.setItem(SESSION, row.id);
+  await access.saveEntry(row.id, v.password).catch(() => {}); // remember access for next login
   committed('Account created', row.role === 'superadmin' ? 'You are the superadmin' : '');
   go('#/home');
 }
@@ -563,11 +603,58 @@ function viewAdmin() {
         <td><a href="#/group/${encodeURIComponent(g.id)}"><b>${esc(g.name)}</b></a><div class="small muted mono">${esc(g.id)}</div></td>
         <td>${esc(nameOf(g.ownerId))}</td><td class="num">${g.members.length}</td><td class="num">${money(s.spent, g.currency)}</td>
         <td>${g.status === 'settled' ? '<span class="chip ok">settled</span>' : '<span class="chip">open</span>'}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">No groups yet.</p>'}</div>
+    ${accessCard()}
     <div class="card"><h2>Database</h2>
       <p class="small muted">The full database is <code class="inline">${esc(getConfig().path)}</code> in the repository. Source: ${esc(store.source)}.</p>
       <button class="btn small" data-act="download-db">Download db.json (passwords stripped)</button>
     </div>
   </div>`;
+}
+
+function accessCard() {
+  if (!access.supported()) return '';
+  const setUp = access.isSetUp();
+  const on = access.isOn();
+  const status = !setUp ? '<span class="chip">Not set up</span>' : on ? '<span class="chip ok">On</span>' : '<span class="chip warn">Off — saving disabled</span>';
+  const updated = access.keyring.data?.updatedAt ? ` · last changed ${fmtDate(access.keyring.data.updatedAt.slice(0, 10))}` : '';
+  return `<div class="card"><div class="spread"><h2 style="margin:0">Automatic access</h2>${status}</div>
+    <p class="small muted" style="margin:10px 0 12px">Members get the GitHub write key automatically: new people sign up with an <b>invite code</b>, and everyone else gets it when they log in. The key is stored <b>encrypted</b> in <code class="inline">data/keyring.json</code>. Only the invite code or a member's password can unlock it.${updated}</p>
+    ${setUp ? `<p class="small" style="margin:0 0 12px">${access.entryCount()} member${access.entryCount() === 1 ? '' : 's'} have automatic access.</p>` : ''}
+    <div class="row">
+      ${!setUp ? '<button class="btn primary small" data-act="setup-access">Set up automatic access</button>' : ''}
+      ${setUp && on ? '<button class="btn small danger" data-act="switch-off">⏸ Turn off access</button>' : ''}
+      ${setUp ? `<button class="btn small ${on ? '' : 'primary'}" data-act="replace-token">${on ? 'Replace the key' : '▶ Turn on with a key'}</button>` : ''}
+      ${setUp ? '<button class="btn small" data-act="change-invite">Change invite code</button>' : ''}
+      ${setUp ? '<button class="btn small danger" data-act="setup-access" data-reset="1">Reset access</button>' : ''}
+    </div>
+    <details style="margin-top:12px"><summary class="small">What each button does</summary><ul class="small" style="padding-left:18px;margin:8px 0 0">
+      <li><b>Turn off access</b> removes the key. Nobody can sign up or save, and every browser drops the key on its next visit.</li>
+      <li><b>Turn on / Replace the key</b> stores a new key. Everyone picks it up automatically; no need to share it.</li>
+      <li><b>Change invite code</b> stops the old code working for new sign-ups. Existing members are not affected.</li>
+      <li><b>Reset access</b> starts over with a new key and code. Every other member must enter the new invite code once.</li>
+      <li>For a hard stop, also delete the token on GitHub (Settings → Developer settings → Fine-grained tokens). Anyone who copied the key out of their browser could otherwise still use it.</li>
+    </ul></details>
+  </div>`;
+}
+
+const tokenField = { name: 'token', label: 'GitHub write key (fine-grained token)', type: 'password', required: true, autocomplete: 'off', placeholder: 'github_pat_…', hint: 'Only this repo, permission <b>Contents: Read and write</b>. It is encrypted before it is saved.' };
+const passwordField = { name: 'password', label: 'Your password', type: 'password', required: true, autocomplete: 'current-password', hint: 'Confirms it is you and unlocks your copy of the access key.' };
+const inviteField = { name: 'invite', label: 'Invite code', required: true, autocomplete: 'off', hint: 'At least 8 characters. Share this with people who should be able to sign up.' };
+
+async function checkAdminPassword(pw) {
+  if (!(await verifyPassword(pw, me()))) throw new Error('Your password is wrong.');
+}
+function checkInvite(code) {
+  if (code.trim().length < 8) throw new Error('Use an invite code of at least 8 characters.');
+}
+/** Make sure a pasted key really can write to the repo before it is handed to everyone. */
+async function checkTokenWorks(token) {
+  const c = getConfig();
+  const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`, { headers: { Authorization: `Bearer ${token.trim()}`, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+  if (res.status === 401) throw new Error('GitHub does not accept that key (401). Check you copied all of it.');
+  if (!res.ok) throw new Error(`That key cannot see ${c.owner}/${c.repo} (${res.status}).`);
+  const body = await res.json();
+  if (body.permissions && !body.permissions.push) throw new Error('That key can read the repo but not write to it. Give it “Contents: Read and write”.');
 }
 
 // ---------------------------------------------------------------------------
@@ -600,7 +687,7 @@ function viewSettings() {
             <li>The superadmin opens GitHub → Settings → Developer settings → <b>Fine-grained tokens</b> → Generate.</li>
             <li>Repository access: <b>Only select repositories</b> → this repo.</li>
             <li>Permissions → Repository → <b>Contents: Read and write</b>. Nothing else.</li>
-            <li>Share it privately with members (never commit it). Each person pastes it here once per device.</li>
+            <li>The superadmin pastes it once in <b>Admin → Automatic access</b>. Members then get it automatically (new people with the invite code), so nobody has to share it by hand.</li>
           </ol>
         </details>
         ${cfg.mode === 'local' ? '<p style="margin-top:12px"><button class="btn small danger" data-act="reset-local">Erase local try-out data</button></p>' : ''}
@@ -692,9 +779,15 @@ const assertOpen = (g) => { if (!g || g.status === 'settled') throw new Error('T
 
 const actions = {
   async refresh() {
-    try { await store.load(); render(); toast('Loaded the latest data.'); } catch (e) { toast(esc(e.message), 'error'); }
+    try { await loadAll(); render(); toast('Loaded the latest data.'); } catch (e) { toast(esc(e.message), 'error'); }
   },
-  logout() { localStorage.removeItem(SESSION); toast('Logged out.'); go('#/login'); },
+  logout() {
+    localStorage.removeItem(SESSION);
+    if (access.managedHere()) access.forgetHere(); // access comes back automatically at the next login
+    toast('Logged out.');
+    go('#/login');
+  },
+  'enter-invite'() { askInvite(me()); },
   'connect-dialog'() {
     const cfg = getConfig();
     openForm({
@@ -982,6 +1075,62 @@ const actions = {
     });
   },
 
+  // ---- automatic access (superadmin) ----
+  'setup-access'(d) {
+    const reset = !!d.reset;
+    openForm({
+      title: reset ? 'Reset access' : 'Set up automatic access',
+      intro: reset
+        ? 'Creates a new access key and invite code. <b>Every other member will need to enter the new invite code once</b> at their next login.'
+        : 'Paste your GitHub write key once. From now on new people sign up with the invite code, and members get the key automatically when they log in.',
+      fields: [tokenField, inviteField, passwordField],
+      submit: reset ? 'Reset access' : 'Turn on',
+      danger: reset,
+      onSubmit: async (v) => {
+        checkInvite(v.invite);
+        await checkAdminPassword(v.password);
+        await checkTokenWorks(v.token);
+        await access.setupAccess(me(), v.password, v.token, v.invite);
+        await store.load();
+        committed(reset ? 'Access reset' : 'Automatic access is on', 'Share the invite code with people who should sign up');
+      },
+    });
+  },
+  'replace-token'() {
+    const on = access.isOn();
+    openForm({
+      title: on ? 'Replace the key' : 'Turn access back on',
+      intro: 'Everyone gets the new key automatically on their next visit.',
+      fields: [tokenField, passwordField],
+      submit: on ? 'Replace key' : 'Turn on',
+      onSubmit: async (v) => {
+        await checkAdminPassword(v.password);
+        await checkTokenWorks(v.token);
+        await access.replaceToken(me(), v.password, v.token);
+        await store.load();
+        committed(on ? 'Key replaced' : 'Access turned on', 'Members pick it up automatically');
+      },
+    });
+  },
+  'change-invite'() {
+    openForm({
+      title: 'Change invite code', intro: 'The old code stops working for new sign-ups. Existing members keep their access.',
+      fields: [inviteField, passwordField],
+      onSubmit: async (v) => {
+        checkInvite(v.invite);
+        await checkAdminPassword(v.password);
+        await access.changeInvite(me(), v.password, v.invite);
+        committed('Invite code changed', 'Share the new code with people who should sign up');
+      },
+    });
+  },
+  'switch-off'() {
+    confirmBox('Turn off access?', 'The key is removed from the keyring. <b>Nobody can sign up or save</b> (you included) until you turn it on again with a key. Every browser drops the key on its next visit.<br><br>For a hard stop, also delete the token on GitHub.', 'Turn off', async () => {
+      await access.switchOff();
+      committed('Access turned off', 'Turn it on again from this page with a key');
+    });
+  },
+
   // ---- admin ----
   'toggle-role'(d) {
     const x = userById(d.id);
@@ -1004,6 +1153,7 @@ const actions = {
       onSubmit: async (v) => {
         const bad = validatePassword(v.password); if (bad) throw new Error(bad);
         await store.update('users', { id: x.id }, await hashPassword(v.password));
+        if (access.managedHere()) await access.saveEntry(x.id, v.password); // keeps their automatic access working
         committed('Password reset');
       },
     });
@@ -1019,6 +1169,7 @@ const actions = {
         db2.groups.forEach((g) => { g.members = g.members.filter((m) => m !== x.id); });
         db2.users = db2.users.filter((y) => y.id !== x.id);
       });
+      await access.removeEntry(x.id).catch(() => {});
       committed('User deleted');
     });
   },
@@ -1057,6 +1208,7 @@ const actions = {
         if (!(await verifyPassword(v.current, u))) throw new Error('Current password is wrong.');
         const bad = validatePassword(v.password); if (bad) throw new Error(bad);
         await store.update('users', { id: u.id }, await hashPassword(v.password));
+        if (access.hasEntry(u.id) || access.managedHere()) await access.saveEntry(u.id, v.password);
         committed('Password changed');
       },
     });
@@ -1102,9 +1254,16 @@ document.addEventListener('submit', (e) => {
 window.addEventListener('hashchange', () => { render(); $('#main').focus({ preventScroll: true }); window.scrollTo(0, 0); });
 
 // boot
+/** Keyring first (it may hand this browser a new token, or take it away), then the data. */
+async function loadAll() {
+  await access.loadKeyring();
+  await access.syncToken();
+  await store.load();
+}
+
 (async function boot() {
   try {
-    await store.load();
+    await loadAll();
   } catch (e) {
     toast(`Could not load data: ${esc(e.message)}`, 'error');
   }
