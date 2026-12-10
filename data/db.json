@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:32:20.306Z"
+    "updatedAt": "2026-12-10T11:32:35.740Z"
   },
   "users": [
     {
@@ -40,17 +40,6 @@
       "salt": "8e8abefb18b902b8d7b98c29c35eadf1",
       "hash": "04c08b572472f4552514bdd547cc0362389061ee2b1093d52885574426c6937b",
       "createdAt": "2026-12-10T11:26:07.132Z"
-    },
-    {
-      "id": "U-98R6PFVT",
-      "username": "bsj",
-      "name": "Bj",
-      "role": "user",
-      "salt": "64ecf2644df32726881b6003849e4f7a",
-      "hash": "5f72594ec15745c3b1e55af526cb62693a27d073285a88895d733fc544b0e025",
-      "createdAt": "2026-12-10T11:27:00.995Z",
-      "disabled": false,
-      "updatedAt": "2026-12-10T11:31:27.441Z"
     }
   ],
   "groups": [
