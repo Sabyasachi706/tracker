@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:30:02.282Z"
+    "updatedAt": "2026-12-10T11:30:31.013Z"
   },
   "users": [
     {
@@ -48,7 +48,9 @@
       "role": "user",
       "salt": "64ecf2644df32726881b6003849e4f7a",
       "hash": "5f72594ec15745c3b1e55af526cb62693a27d073285a88895d733fc544b0e025",
-      "createdAt": "2026-12-10T11:27:00.995Z"
+      "createdAt": "2026-12-10T11:27:00.995Z",
+      "disabled": true,
+      "updatedAt": "2026-12-10T11:30:31.013Z"
     }
   ],
   "groups": [
