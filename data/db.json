@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:12:29.605Z"
+    "updatedAt": "2026-12-10T11:12:59.316Z"
   },
   "users": [
     {
@@ -74,5 +74,18 @@
       "createdAt": "2026-12-10T10:56:53.859Z"
     }
   ],
-  "transfers": []
+  "transfers": [
+    {
+      "id": "T-SYUH86Y5",
+      "groupId": "EXP-AC3MM2",
+      "from": "U-RASZD968",
+      "to": "U-SSCZZ7C7",
+      "amount": 5000,
+      "purpose": "expense",
+      "note": "",
+      "date": "2026-12-10",
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-10T11:12:58.711Z"
+    }
+  ]
 }
