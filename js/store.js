@@ -16,10 +16,10 @@ const LS_CFG = 'splitpool.config';
 const LS_TOKEN = 'splitpool.token';
 const LS_LOCAL = 'splitpool.localdb';
 
-export const TABLES = ['users', 'groups', 'contributions', 'expenses'];
+export const TABLES = ['users', 'groups', 'contributions', 'expenses', 'transfers'];
 
 export function emptyDb() {
-  return { meta: { app: 'SplitPool', schema: 1 }, users: [], groups: [], contributions: [], expenses: [] };
+  return { meta: { app: 'SplitPool', schema: 1 }, users: [], groups: [], contributions: [], expenses: [], transfers: [] };
 }
 
 // --- configuration ---------------------------------------------------------

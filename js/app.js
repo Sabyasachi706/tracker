@@ -1,6 +1,6 @@
 import { store, getConfig, saveConfig, getToken, setToken } from './store.js';
 import { hashPassword, verifyPassword, validatePassword, validateUsername } from './auth.js';
-import { summarize, money } from './split.js';
+import { summarize, money, categoriesOf } from './split.js';
 
 // ---------------------------------------------------------------------------
 // helpers
@@ -8,10 +8,18 @@ import { summarize, money } from './split.js';
 const $ = (s, el = document) => el.querySelector(s);
 const SESSION = 'splitpool.session';
 const CATEGORIES = [
-  ['Food', '🍽️', 'var(--cream)'], ['Travel', '✈️', 'var(--blue-soft)'], ['Stay', '🏨', 'var(--teal-soft)'],
-  ['Transport', '🚕', 'var(--cream-soft)'], ['Groceries', '🛒', 'var(--teal)'], ['Shopping', '🛍️', 'var(--orange-soft)'],
-  ['Utilities', '💡', 'var(--blue-soft)'], ['Fun', '🎉', 'var(--cream)'], ['Other', '📦', 'var(--teal-soft)'],
+  ['Hotel', '🏨', 'var(--teal-soft)'], ['Travel', '✈️', 'var(--blue-soft)'], ['Cab', '🚕', 'var(--cream)'],
+  ['Fuel', '⛽', 'var(--orange-soft)'], ['Food', '🍽️', 'var(--cream)'], ['Shopping', '🛍️', 'var(--orange-soft)'],
+  ['Groceries', '🛒', 'var(--teal)'], ['Tickets', '🎟️', 'var(--blue-soft)'], ['Activities', '🎉', 'var(--cream-soft)'],
+  ['Transport', '🚌', 'var(--cream-soft)'], ['Utilities', '💡', 'var(--blue-soft)'], ['Medical', '💊', 'var(--teal-soft)'],
+  ['Other', '📦', 'var(--teal-soft)'],
 ];
+const PURPOSES = {
+  expense: 'To pay an expense for the group',
+  advance: 'Advance — money to spend for the group later',
+  settle: 'Paying back / settling up',
+  other: 'Other',
+};
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD', 'JPY'];
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -26,7 +34,8 @@ function rid(prefix, len = 8) {
 const initials = (n) => (n || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const hueOf = (id) => [...String(id)].reduce((s, c) => s + c.charCodeAt(0), 0) % 4;
 const avatar = (u) => `<span class="avatar c${hueOf(u?.id || '?')}" aria-hidden="true">${esc(initials(u?.name))}</span>`;
-const cat = (name) => CATEGORIES.find((c) => c[0] === name) || CATEGORIES[CATEGORIES.length - 1];
+const cat = (name) => CATEGORIES.find((c) => c[0] === name) || [name || 'Other', '📦', 'var(--teal-soft)'];
+const catChips = (e) => categoriesOf(e).map((c) => { const [n, i] = cat(c); return `<span class="tag">${i} ${esc(n)}</span>`; }).join('');
 
 const ICONS = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
@@ -54,6 +63,8 @@ const canManageGroup = (g, u = me()) => !!u && (isAdmin(u) || g.ownerId === u.id
 const isMember = (g, u = me()) => !!u && g.members.includes(u.id);
 const canEditExpense = (e, g, u = me()) => !!u && g.status !== 'settled' && (canManageGroup(g, u) || e.createdBy === u.id || e.paidBy === u.id);
 const canEditContribution = (c, g, u = me()) => !!u && g.status !== 'settled' && (canManageGroup(g, u) || c.createdBy === u.id || c.userId === u.id);
+const canEditTransfer = (t, g, u = me()) => !!u && g.status !== 'settled' && (canManageGroup(g, u) || t.createdBy === u.id || t.from === u.id || t.to === u.id);
+const canRecord = (from, to, g, u = me()) => !!u && g.status !== 'settled' && (canManageGroup(g, u) || from === u.id || to === u.id);
 
 // ---------------------------------------------------------------------------
 // toasts, modal forms
@@ -76,6 +87,15 @@ function fieldHtml(f) {
   const id = `f_${f.name}`;
   const req = f.required ? 'required' : '';
   const attrs = `id="${id}" name="${esc(f.name)}" ${req} ${f.autocomplete ? `autocomplete="${f.autocomplete}"` : ''} ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ''}`;
+  const wrap = (html) => (f.showIf ? `<div data-show-if="${esc(f.showIf)}">${html}</div>` : html);
+  if (f.type === 'checks') {
+    const sel = new Set(f.value || []);
+    return wrap(`<fieldset class="field checks"><legend>${esc(f.label)}</legend><div class="check-chips">${f.options.map(([v, l]) =>
+      `<label class="check-chip"><input type="checkbox" name="${esc(f.name)}" value="${esc(v)}" ${sel.has(v) ? 'checked' : ''} /><span>${esc(l)}</span></label>`).join('')}</div>${f.hint ? `<small>${f.hint}</small>` : ''}</fieldset>`);
+  }
+  if (f.type === 'checkbox') {
+    return wrap(`<label class="field toggle" for="${id}"><input type="checkbox" id="${id}" name="${esc(f.name)}" ${f.value ? 'checked' : ''} /><span><b>${esc(f.label)}</b>${f.hint ? `<small>${f.hint}</small>` : ''}</span></label>`);
+  }
   let control;
   if (f.type === 'select') {
     control = `<select ${attrs}>${f.options.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(f.value ?? '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
@@ -85,7 +105,7 @@ function fieldHtml(f) {
     const extra = f.type === 'number' ? `min="${f.min ?? '0.01'}" step="${f.step ?? '0.01'}" inputmode="decimal"` : '';
     control = `<input type="${f.type || 'text'}" ${attrs} ${extra} value="${esc(f.value)}" ${f.maxlength ? `maxlength="${f.maxlength}"` : ''} />`;
   }
-  return `<label class="field" for="${id}"><span>${esc(f.label)}</span>${control}${f.hint ? `<small>${f.hint}</small>` : ''}</label>`;
+  return wrap(`<label class="field" for="${id}"><span>${esc(f.label)}</span>${control}${f.hint ? `<small>${f.hint}</small>` : ''}</label>`);
 }
 
 function openForm({ title, intro = '', fields = [], submit = 'Save', danger = false, onSubmit }) {
@@ -112,11 +132,20 @@ function openForm({ title, intro = '', fields = [], submit = 'Save', danger = fa
   const form = $('form', back);
   const err = $('.form-error', back);
   const btn = $('button[type=submit]', back);
+  // show/hide fields that depend on a checkbox (e.g. "full bill" only for advances)
+  const syncShowIf = () => back.querySelectorAll('[data-show-if]').forEach((el) => { el.hidden = !form.elements[el.dataset.showIf]?.checked; });
+  form.addEventListener('change', syncShowIf);
+  syncShowIf();
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!form.reportValidity()) return;
-    const values = Object.fromEntries(new FormData(form));
+    const fd = new FormData(form);
+    const values = Object.fromEntries(fd);
     for (const k in values) if (typeof values[k] === 'string' && !/password|token/i.test(k)) values[k] = values[k].trim();
+    for (const f of fields) {
+      if (f.type === 'checks') values[f.name] = fd.getAll(f.name);
+      if (f.type === 'checkbox') values[f.name] = fd.has(f.name);
+    }
     btn.disabled = true;
     const label = btn.textContent;
     btn.textContent = 'Saving…';
@@ -155,7 +184,7 @@ function route() {
 }
 const go = (hash) => { if (location.hash === hash) render(); else location.hash = hash; };
 
-const ui = { tab: {} }; // per-group selected tab
+const ui = { tab: {}, filter: {} }; // per-group selected tab and category filter
 
 function render() {
   const r = route();
@@ -330,22 +359,63 @@ function viewGroup(id) {
   const manage = canManageGroup(g);
   const open = g.status !== 'settled';
   const tab = ui.tab[g.id] || 'expenses';
-  const expenses = store.select('expenses', { groupId: g.id }).sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+  const filter = ui.filter[g.id] || '';
+  const allExpenses = store.select('expenses', { groupId: g.id }).sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+  const expenses = filter ? allExpenses.filter((e) => categoriesOf(e).includes(filter)) : allExpenses;
+  const transfers = store.select('transfers', { groupId: g.id }).sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
+  const advById = Object.fromEntries(s.advances.map((a) => [a.id, a]));
   const contribs = store.select('contributions', { groupId: g.id }).sort((a, b) => (b.date + b.createdAt).localeCompare(a.date + a.createdAt));
   const cfg = getConfig();
   const logUrl = cfg.mode === 'github' && cfg.owner ? `https://github.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/commits/${encodeURIComponent(cfg.branch)}/${cfg.path}` : '';
 
-  const expenseList = expenses.length ? `<ul class="list">${expenses.map((e) => {
-    const [cname, icon, bg] = cat(e.category);
+  const usedCats = [...new Set(allExpenses.flatMap(categoriesOf))];
+  const filterBar = usedCats.length > 1 ? `<div class="filter-bar" role="group" aria-label="Filter by category">
+    <button class="tag ${filter ? '' : 'on'}" data-act="filter" data-group="${esc(g.id)}" data-cat="" aria-pressed="${!filter}">All</button>
+    ${usedCats.map((c) => { const [n, i] = cat(c); return `<button class="tag ${filter === c ? 'on' : ''}" data-act="filter" data-group="${esc(g.id)}" data-cat="${esc(c)}" aria-pressed="${filter === c}">${i} ${esc(n)}</button>`; }).join('')}
+  </div>` : '';
+
+  const expenseList = filterBar + (expenses.length ? `<ul class="list">${expenses.map((e) => {
+    const [, icon, bg] = cat(categoriesOf(e)[0]);
     const can = canEditExpense(e, g);
+    const adv = advById[e.id];
+    const parent = e.advanceOf ? store.get('expenses', e.advanceOf) : null;
+    const advNote = adv
+      ? `<span class="tag adv">Advance${adv.total ? ` · ${money(adv.paid, cur)} of ${money(adv.total, cur)} paid` : ''}${adv.due > 0 ? ` · <b>${money(adv.due, cur)} due</b>` : adv.total ? ' · fully paid ✓' : ''}</span>`
+      : parent ? `<span class="tag adv">Balance payment for “${esc(parent.description)}”</span>` : '';
     return `<li>
       <span class="cat" style="background:${bg}" aria-hidden="true">${icon}</span>
       <div class="main"><div class="title">${esc(e.description)}</div>
-        <div class="meta">${esc(cname)} · ${fmtDate(e.date)} · paid by <b>${esc(nameOf(e.paidBy))}</b>${e.createdBy !== e.paidBy ? ` · added by ${esc(nameOf(e.createdBy))}` : ''}</div></div>
+        <div class="tags">${catChips(e)}${advNote}</div>
+        <div class="meta">${fmtDate(e.date)} · paid by <b>${esc(nameOf(e.paidBy))}</b>${e.createdBy !== e.paidBy ? ` · added by ${esc(nameOf(e.createdBy))}` : ''}</div></div>
       <div class="amt">${money(e.amount, cur)}</div>
       ${can ? `<div class="actions"><button class="btn icon ghost" data-act="edit-expense" data-id="${esc(e.id)}" aria-label="Edit ${esc(e.description)}">${ICONS.edit}</button><button class="btn icon ghost" data-act="delete-expense" data-id="${esc(e.id)}" aria-label="Delete ${esc(e.description)}">${ICONS.trash}</button></div>` : ''}
     </li>`;
-  }).join('')}</ul>` : `<div class="empty"><div class="art">🧾</div><p>No expenses yet.</p></div>`;
+  }).join('')}</ul>` : `<div class="empty"><div class="art">🧾</div><p>${filter ? 'No expenses in this category.' : 'No expenses yet.'}</p></div>`);
+
+  const transferList = transfers.length ? `<ul class="list">${transfers.map((t) => {
+    const can = canEditTransfer(t, g);
+    return `<li><span class="cat" style="background:var(--blue-soft)" aria-hidden="true">⇄</span>
+      <div class="main"><div class="title">${esc(nameOf(t.from))} → ${esc(nameOf(t.to))}</div>
+        <div class="tags"><span class="tag">${esc(PURPOSES[t.purpose] || PURPOSES.other)}</span></div>
+        <div class="meta">${fmtDate(t.date)}${t.note ? ` · ${esc(t.note)}` : ''}${t.createdBy !== t.from ? ` · added by ${esc(nameOf(t.createdBy))}` : ''}</div></div>
+      <div class="amt">${money(t.amount, cur)}</div>
+      ${can ? `<div class="actions"><button class="btn icon ghost" data-act="edit-transfer" data-id="${esc(t.id)}" aria-label="Edit transfer">${ICONS.edit}</button><button class="btn icon ghost" data-act="delete-transfer" data-id="${esc(t.id)}" aria-label="Delete transfer">${ICONS.trash}</button></div>` : ''}
+    </li>`;
+  }).join('')}</ul>` : `<div class="empty"><div class="art">⇄</div><p>No transfers yet. Record money you sent to another member — to pay an expense, as an advance, or to settle up.</p></div>`;
+
+  const dues = s.advances.filter((a) => a.due > 0 || !a.total);
+  const duesCard = dues.length ? `<div class="card"><h2>Pending dues</h2><p class="small muted">Advances paid toward bigger bills. Only what's been paid so far is split.</p>
+    ${dues.map((a) => `<div class="due">
+      <div class="main"><b>${esc(a.description)}</b><div class="small muted">${a.total ? `${money(a.paid, cur)} of ${money(a.total, cur)} paid` : `${money(a.paid, cur)} paid · full bill not set`}</div>
+        ${a.total ? `<div class="progress" aria-hidden="true"><i style="width:${Math.min(100, (a.paid / a.total) * 100).toFixed(1)}%"></i></div>` : ''}</div>
+      <div class="amt">${a.total ? `<span class="neg">${money(a.due, cur)}</span><div class="small muted">due</div>` : ''}</div>
+      ${open ? `<button class="btn small" data-act="pay-due" data-id="${esc(a.id)}">Pay ${a.total ? 'remaining' : 'more'}</button>` : ''}
+    </div>`).join('')}</div>` : '';
+
+  const maxCat = Math.max(1, ...s.byCategory.map((c) => c.amount));
+  const catCard = s.byCategory.length ? `<div class="card"><h2>Spending by category</h2>
+    ${s.byCategory.map((c) => { const [n, i] = cat(c.name); return `<div class="catbar"><span>${i} ${esc(n)}</span><div class="bar"><i style="width:${((c.amount / maxCat) * 100).toFixed(1)}%"></i></div><b>${money(c.amount, cur)}</b></div>`; }).join('')}
+    <p class="small muted" style="margin:8px 0 0">An expense with several categories is split evenly between them.</p></div>` : '';
 
   const contribList = contribs.length ? `<ul class="list">${contribs.map((c) => {
     const can = canEditContribution(c, g);
@@ -366,13 +436,14 @@ function viewGroup(id) {
 
   const balances = `<ul class="list">${s.rows.map((r) => `<li>${avatar(userById(r.userId))}
       <div class="main"><div class="title">${esc(nameOf(r.userId))}${r.userId === u.id ? ' <span class="small muted">(you)</span>' : ''}</div>
-        <div class="meta">pooled ${money(r.contributed, cur)} · paid ${money(r.paid, cur)} · share ${money(r.share, cur)}</div></div>
+        <div class="meta">pooled ${money(r.contributed, cur)} · paid ${money(r.paid, cur)}${r.sent ? ` · sent ${money(r.sent, cur)}` : ''}${r.received ? ` · received ${money(r.received, cur)}` : ''} · share ${money(r.share, cur)}</div></div>
       <div class="amt ${r.balance > 0.004 ? 'pos' : r.balance < -0.004 ? 'neg' : ''}">${balanceText(r.balance, cur)}</div></li>`).join('')}</ul>`;
 
   const settlements = s.settlements.length ? s.settlements.map((t) => {
     const from = t.from === 'pool' ? '<b>Pool cash</b> refunds' : `<b>${esc(nameOf(t.from))}</b> pays`;
     const to = t.to === 'pool' ? '<b>the pool</b>' : `<b>${esc(nameOf(t.to))}</b>`;
-    return `<div class="settle"><span>${from}</span><span class="arrow" aria-hidden="true">→</span><span>${to}</span><span class="amt">${money(t.amount, cur)}</span></div>`;
+    const mark = canRecord(t.from, t.to, g) ? `<button class="btn small" data-act="mark-paid" data-from="${esc(t.from)}" data-to="${esc(t.to)}" data-amount="${t.amount}">Mark paid</button>` : '';
+    return `<div class="settle"><span>${from}</span><span class="arrow" aria-hidden="true">→</span><span>${to}</span><span class="amt">${money(t.amount, cur)}</span>${mark}</div>`;
   }).join('') : `<p class="muted" style="margin:0">${s.spent || s.capital ? 'Everyone is even. 🎉' : 'Nothing to settle yet.'}</p>`;
 
   return `<div class="stack">
@@ -389,13 +460,14 @@ function viewGroup(id) {
       </div>
       ${open ? `<div class="row">
         <button class="btn secondary" data-act="add-contribution">${ICONS.plus} Add money to pool</button>
+        <button class="btn" data-act="add-transfer">⇄ Record transfer</button>
         <button class="btn primary" data-act="add-expense">${ICONS.plus} Add expense</button>
       </div>` : ''}
     </div>
 
     <div class="grid stats">
       <div class="stat cream"><div class="label">Capital pooled</div><div class="value">${money(s.capital, cur)}</div><div class="sub">${s.contributionCount} contribution${s.contributionCount === 1 ? '' : 's'}</div></div>
-      <div class="stat teal"><div class="label">Total spent</div><div class="value">${money(s.spent, cur)}</div><div class="sub">${s.expenseCount} expense${s.expenseCount === 1 ? '' : 's'}</div></div>
+      <div class="stat teal"><div class="label">Total spent</div><div class="value">${money(s.spent, cur)}</div><div class="sub">${s.expenseCount} expense${s.expenseCount === 1 ? '' : 's'}${s.due > 0 ? ` · ${money(s.due, cur)} still due` : ''}</div></div>
       ${s.poolCash >= 0
         ? `<div class="stat blue"><div class="label">Cash left in pool</div><div class="value">${money(s.poolCash, cur)}</div><div class="sub">${money(s.poolSpent, cur)} spent from pool</div></div>`
         : `<div class="stat orange"><div class="label">Pool overspent by</div><div class="value neg">${money(-s.poolCash, cur)}</div><div class="sub">paid from pool beyond what was put in</div></div>`}
@@ -405,14 +477,16 @@ function viewGroup(id) {
     <div class="two-col">
       <div class="card">
         <div class="tabs" role="tablist">
-          ${[['expenses', `Expenses (${expenses.length})`], ['contributions', `Pool money (${contribs.length})`], ['members', `Members (${g.members.length})`]]
+          ${[['expenses', `Expenses (${allExpenses.length})`], ['transfers', `Transfers (${transfers.length})`], ['contributions', `Pool money (${contribs.length})`], ['members', `Members (${g.members.length})`]]
             .map(([k, l]) => `<button role="tab" aria-selected="${tab === k}" data-act="tab" data-tab="${k}" data-group="${esc(g.id)}">${l}</button>`).join('')}
         </div>
-        ${tab === 'expenses' ? expenseList : tab === 'contributions' ? contribList : memberList}
+        ${({ expenses: expenseList, transfers: transferList, contributions: contribList, members: memberList })[tab] || expenseList}
       </div>
       <div class="stack" style="margin:0">
         <div class="card"><h2>Who pays whom</h2><p class="small muted">Fewest transfers so everyone ends up paying exactly the equal share.</p>${settlements}</div>
+        ${duesCard}
         <div class="card"><h2>Balances</h2>${balances}</div>
+        ${catCard}
         ${manage ? `<div class="card"><h2>Manage group</h2><div class="row">
           <button class="btn small" data-act="edit-group">${ICONS.edit} Edit details</button>
           <button class="btn small" data-act="toggle-settled">${open ? '✔ Mark settled & lock' : '↺ Reopen group'}</button>
@@ -529,9 +603,47 @@ function expenseFields(g, e = {}) {
     { name: 'description', label: 'What was it for?', required: true, value: e.description, placeholder: 'e.g. Dinner at the beach shack', maxlength: 80 },
     { name: 'amount', label: `Amount (${g.currency})`, type: 'number', required: true, value: e.amount },
     { name: 'paidBy', label: 'Paid by', type: 'select', value: e.paidBy || 'pool', options: [['pool', '💰 Pool cash (shared capital)'], ...payers.map((id) => [id, id === u.id ? `${nameOf(id)} (me, from my pocket)` : nameOf(id)])], hint: 'Pick “Pool cash” if it was paid from the money everyone put in.' },
-    { name: 'category', label: 'Category', type: 'select', value: e.category || 'Food', options: CATEGORIES.map(([c, i]) => [c, `${i} ${c}`]) },
+    { name: 'categories', label: 'Categories — pick all that apply', type: 'checks', value: e.id || e.categories ? categoriesOf(e) : [], options: CATEGORIES.map(([c, i]) => [c, `${i} ${c}`]) },
+    ...(e.advanceOf ? [] : [
+      { name: 'isAdvance', label: 'This is an advance', type: 'checkbox', value: !!e.isAdvance, hint: 'Paid upfront toward a bigger bill (e.g. hotel booking). The rest is tracked as due.' },
+      { name: 'totalCost', label: `Full bill amount (${g.currency}) — optional`, type: 'number', value: e.totalCost ?? '', showIf: 'isAdvance', hint: 'Enter the total so the app shows what is still due.' },
+    ]),
     { name: 'date', label: 'Date', type: 'date', required: true, value: e.date || today() },
   ];
+}
+
+/** Validates and normalises the expense form into a DB patch. */
+function expensePatch(v, g) {
+  const amount = amountOk(v.amount);
+  if (!v.categories?.length) throw new Error('Pick at least one category.');
+  if (v.paidBy !== 'pool' && !g.members.includes(v.paidBy)) throw new Error('Payer must be a member.');
+  const patch = { description: v.description, amount, paidBy: v.paidBy, categories: v.categories, category: undefined, date: v.date };
+  if ('isAdvance' in v) {
+    patch.isAdvance = !!v.isAdvance;
+    patch.totalCost = v.isAdvance && v.totalCost ? amountOk(v.totalCost) : null;
+    if (patch.totalCost && patch.totalCost < amount) throw new Error('The full bill cannot be less than the advance paid.');
+  }
+  return patch;
+}
+
+function transferFields(g, t = {}) {
+  const u = me();
+  const parties = [...g.members.map((id) => [id, id === u.id ? `${nameOf(id)} (me)` : nameOf(id)]), ['pool', '💰 Pool cash']];
+  return [
+    { name: 'from', label: 'Sent by', type: 'select', value: t.from || u.id, options: parties },
+    { name: 'to', label: 'Received by', type: 'select', value: t.to || g.members.find((m) => m !== u.id) || 'pool', options: parties },
+    { name: 'amount', label: `Amount (${g.currency})`, type: 'number', required: true, value: t.amount },
+    { name: 'purpose', label: 'What was it for?', type: 'select', value: t.purpose || 'expense', options: Object.entries(PURPOSES) },
+    { name: 'note', label: 'Note (optional)', value: t.note, placeholder: 'e.g. GPay for the hotel booking', maxlength: 80 },
+    { name: 'date', label: 'Date', type: 'date', required: true, value: t.date || today() },
+  ];
+}
+
+function transferPatch(v, g) {
+  if (v.from === v.to) throw new Error('Sender and receiver must be different.');
+  for (const p of [v.from, v.to]) if (p !== 'pool' && !g.members.includes(p)) throw new Error('Both sides must be group members (or the pool).');
+  if (!canRecord(v.from, v.to, g)) throw new Error('You can only record transfers you sent or received.');
+  return { from: v.from, to: v.to, amount: amountOk(v.amount), purpose: v.purpose, note: v.note, date: v.date };
 }
 
 function contributionFields(g, c = {}) {
@@ -637,7 +749,8 @@ const actions = {
 
   'remove-member'(d) {
     const g = currentGroup();
-    const has = store.db.expenses.some((e) => e.groupId === g.id && (e.paidBy === d.id || e.createdBy === d.id)) || store.db.contributions.some((c) => c.groupId === g.id && c.userId === d.id);
+    const has = store.db.expenses.some((e) => e.groupId === g.id && (e.paidBy === d.id || e.createdBy === d.id)) || store.db.contributions.some((c) => c.groupId === g.id && c.userId === d.id)
+      || store.db.transfers.some((t) => t.groupId === g.id && (t.from === d.id || t.to === d.id));
     if (has) return toast(`${esc(nameOf(d.id))} has records in this group. Delete or reassign them first so the split stays correct.`, 'error');
     confirmBox('Remove member?', `${esc(nameOf(d.id))} will no longer share this group's expenses.`, 'Remove', async () => {
       await store.mutate(`UPDATE groups SET members=members-'${d.id}' WHERE id='${g.id}'`, (db) => {
@@ -651,7 +764,7 @@ const actions = {
 
   'edit-group'() {
     const g = currentGroup();
-    const hasData = store.db.expenses.some((e) => e.groupId === g.id) || store.db.contributions.some((c) => c.groupId === g.id);
+    const hasData = ['expenses', 'contributions', 'transfers'].some((t) => store.db[t].some((r) => r.groupId === g.id));
     openForm({
       title: 'Edit group',
       fields: [
@@ -676,12 +789,13 @@ const actions = {
     const g = currentGroup();
     openForm({
       title: 'Delete group?', danger: true, submit: 'Delete forever',
-      intro: `This removes <b>${esc(g.name)}</b> with all its expenses and contributions. It is still recoverable from git history, but not from the app.`,
+      intro: `This removes <b>${esc(g.name)}</b> with all its expenses, contributions and transfers. It is still recoverable from git history, but not from the app.`,
       fields: [{ name: 'confirm', label: `Type ${g.id} to confirm`, required: true }],
       onSubmit: async (v) => {
         if (v.confirm.toUpperCase() !== g.id) throw new Error('The ID does not match.');
-        await store.transaction([`DELETE FROM expenses WHERE groupId='${g.id}'`, `DELETE FROM contributions WHERE groupId='${g.id}'`, `DELETE FROM groups WHERE id='${g.id}'`], (db) => {
+        await store.transaction([`DELETE FROM expenses WHERE groupId='${g.id}'`, `DELETE FROM contributions WHERE groupId='${g.id}'`, `DELETE FROM transfers WHERE groupId='${g.id}'`, `DELETE FROM groups WHERE id='${g.id}'`], (db) => {
           db.expenses = db.expenses.filter((e) => e.groupId !== g.id);
+          db.transfers = db.transfers.filter((t) => t.groupId !== g.id);
           db.contributions = db.contributions.filter((c) => c.groupId !== g.id);
           db.groups = db.groups.filter((x) => x.id !== g.id);
         });
@@ -697,11 +811,10 @@ const actions = {
       title: 'Add expense', fields: expenseFields(g), submit: 'Add expense',
       onSubmit: async (v) => {
         assertOpen(g);
-        const u = me();
-        const row = { id: rid('E'), groupId: g.id, description: v.description, amount: amountOk(v.amount), paidBy: v.paidBy, category: v.category, date: v.date, createdBy: u.id, createdAt: nowIso() };
-        if (row.paidBy !== 'pool' && !g.members.includes(row.paidBy)) throw new Error('Payer must be a member.');
+        const { category, ...patch } = expensePatch(v, g);
+        const row = { id: rid('E'), groupId: g.id, ...patch, createdBy: me().id, createdAt: nowIso() };
         await store.insert('expenses', row);
-        committed('Expense added.');
+        committed(row.isAdvance ? 'Advance added.' : 'Expense added.');
       },
     });
   },
@@ -712,14 +825,15 @@ const actions = {
       title: 'Edit expense', fields: expenseFields(g, e),
       onSubmit: async (v) => {
         assertOpen(g);
-        await store.update('expenses', { id: e.id }, { description: v.description, amount: amountOk(v.amount), paidBy: v.paidBy, category: v.category, date: v.date, updatedBy: me().id });
+        await store.update('expenses', { id: e.id }, { ...expensePatch(v, g), updatedBy: me().id });
         committed('Expense updated.');
       },
     });
   },
   'delete-expense'(d) {
     const e = store.get('expenses', d.id);
-    confirmBox('Delete expense?', `“${esc(e.description)}” — ${money(e.amount, currentGroup().currency)}`, 'Delete', async () => {
+    const linked = store.db.expenses.filter((x) => x.advanceOf === e.id).length;
+    confirmBox('Delete expense?', `“${esc(e.description)}” — ${money(e.amount, currentGroup().currency)}${linked ? `<br>Its ${linked} balance payment${linked === 1 ? '' : 's'} will stay as normal expenses.` : ''}`, 'Delete', async () => {
       assertOpen(currentGroup());
       await store.remove('expenses', { id: e.id });
       committed('Expense deleted.');
@@ -760,6 +874,78 @@ const actions = {
     });
   },
 
+  filter(d) { ui.filter[d.group] = d.cat; render(); },
+
+  'pay-due'(d) {
+    const g = currentGroup();
+    const adv = store.get('expenses', d.id);
+    const st = summarize(g, store.db).advances.find((a) => a.id === d.id);
+    openForm({
+      title: 'Pay the remaining bill',
+      intro: `For “${esc(adv.description)}”${st?.total ? ` — ${money(st.paid, g.currency)} of ${money(st.total, g.currency)} paid so far.` : '.'}`,
+      fields: expenseFields(g, { description: `Balance: ${adv.description}`.slice(0, 80), amount: st?.due || '', paidBy: adv.paidBy, categories: categoriesOf(adv), advanceOf: adv.id }),
+      submit: 'Add payment',
+      onSubmit: async (v) => {
+        assertOpen(g);
+        const { category, ...patch } = expensePatch(v, g);
+        await store.insert('expenses', { id: rid('E'), groupId: g.id, ...patch, advanceOf: adv.id, createdBy: me().id, createdAt: nowIso() });
+        committed('Payment added.');
+      },
+    });
+  },
+
+  'add-transfer'() {
+    const g = currentGroup();
+    openForm({
+      title: 'Record a transfer', intro: 'Money handed from one member to another — e.g. you sent someone money to pay the hotel, or paid back what you owed. The sender gets credit; the receiver is charged.',
+      fields: transferFields(g), submit: 'Record transfer',
+      onSubmit: async (v) => {
+        assertOpen(g);
+        await store.insert('transfers', { id: rid('T'), groupId: g.id, ...transferPatch(v, g), createdBy: me().id, createdAt: nowIso() });
+        ui.tab[g.id] = 'transfers';
+        committed('Transfer recorded.');
+      },
+    });
+  },
+  'edit-transfer'(d) {
+    const g = currentGroup();
+    const t = store.get('transfers', d.id);
+    openForm({
+      title: 'Edit transfer', fields: transferFields(g, t),
+      onSubmit: async (v) => {
+        assertOpen(g);
+        await store.update('transfers', { id: t.id }, { ...transferPatch(v, g), updatedBy: me().id });
+        committed('Transfer updated.');
+      },
+    });
+  },
+  'delete-transfer'(d) {
+    const t = store.get('transfers', d.id);
+    confirmBox('Delete transfer?', `${esc(nameOf(t.from))} → ${esc(nameOf(t.to))} — ${money(t.amount, currentGroup().currency)}`, 'Delete', async () => {
+      assertOpen(currentGroup());
+      await store.remove('transfers', { id: t.id });
+      committed('Transfer deleted.');
+    });
+  },
+  'mark-paid'(d) {
+    const g = currentGroup();
+    openForm({
+      title: 'Mark as paid', intro: `${esc(nameOf(d.from))} → ${d.to === 'pool' ? 'the pool' : esc(nameOf(d.to))}. Change the amount if only part was paid.`,
+      fields: [
+        { name: 'amount', label: `Amount paid (${g.currency})`, type: 'number', required: true, value: d.amount },
+        { name: 'note', label: 'Note (optional)', placeholder: 'e.g. paid by UPI', maxlength: 80 },
+        { name: 'date', label: 'Date', type: 'date', required: true, value: today() },
+      ],
+      submit: 'Record payment',
+      onSubmit: async (v) => {
+        assertOpen(g);
+        const patch = transferPatch({ ...v, from: d.from, to: d.to, purpose: 'settle' }, g);
+        await store.insert('transfers', { id: rid('T'), groupId: g.id, ...patch, createdBy: me().id, createdAt: nowIso() });
+        committed('Payment recorded.');
+      },
+    });
+  },
+
   // ---- admin ----
   'toggle-role'(d) {
     const x = userById(d.id);
@@ -789,7 +975,8 @@ const actions = {
   'delete-user'(d) {
     const x = userById(d.id);
     const db = store.db;
-    const has = db.expenses.some((e) => e.paidBy === x.id || e.createdBy === x.id) || db.contributions.some((c) => c.userId === x.id || c.createdBy === x.id) || db.groups.some((g) => g.ownerId === x.id);
+    const has = db.expenses.some((e) => e.paidBy === x.id || e.createdBy === x.id) || db.contributions.some((c) => c.userId === x.id || c.createdBy === x.id)
+      || db.transfers.some((t) => t.from === x.id || t.to === x.id || t.createdBy === x.id) || db.groups.some((g) => g.ownerId === x.id);
     if (has) return toast(`${esc(x.name)} owns groups or has records. Disable the account instead, so past splits stay correct.`, 'error');
     confirmBox('Delete user?', `@${esc(x.username)} will be removed from all groups.`, 'Delete', async () => {
       await store.transaction([`UPDATE groups SET members=members-'${x.id}'`, `DELETE FROM users WHERE id='${x.id}'`], (db2) => {

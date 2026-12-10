@@ -7,6 +7,7 @@
 //   node scripts/gitdb.mjs "INSERT INTO contributions {\"groupId\":\"EXP-ABC123\",\"userId\":\"U-XXXX\",\"amount\":500}"
 //   node scripts/gitdb.mjs "UPDATE expenses SET amount=650, category='Food' WHERE id='E-XXXX'"
 //   node scripts/gitdb.mjs "DELETE FROM expenses WHERE id='E-XXXX'"
+//   node scripts/gitdb.mjs "INSERT INTO transfers {\"groupId\":\"EXP-ABC123\",\"from\":\"U-A\",\"to\":\"U-B\",\"amount\":2000,\"purpose\":\"expense\"}"
 //   node scripts/gitdb.mjs create-admin <username> "<Full Name>"
 //   node scripts/gitdb.mjs create-user  <username> "<Full Name>"
 //   node scripts/gitdb.mjs reset-password <username>
@@ -32,7 +33,7 @@ const opt = (f) => { const i = args.indexOf(f); if (i >= 0) { const v = args[i +
 const NO_PUSH = flag('--no-push');
 const NO_COMMIT = flag('--no-commit');
 const DB_PATH = resolve(ROOT, opt('--db') || 'data/db.json');
-const TABLES = ['users', 'groups', 'contributions', 'expenses'];
+const TABLES = ['users', 'groups', 'contributions', 'expenses', 'transfers'];
 const ITERATIONS = 150000; // must match js/auth.js
 
 // ---------- helpers ----------
@@ -40,7 +41,7 @@ const die = (msg) => { console.error(`✖ ${msg}`); process.exit(1); };
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const hasRemote = () => { try { return !!git('remote'); } catch { return false; } };
 const rid = (p, n = 8) => { const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return `${p}-${[...randomBytes(n)].map((b) => abc[b % abc.length]).join('')}`; };
-const PREFIX = { users: 'U', groups: 'EXP', contributions: 'C', expenses: 'E' };
+const PREFIX = { users: 'U', groups: 'EXP', contributions: 'C', expenses: 'E', transfers: 'T' };
 
 function load() {
   if (!existsSync(DB_PATH)) die(`No database at ${DB_PATH}`);
@@ -149,8 +150,9 @@ function runSql(sql) {
     }
     row = { id: rid(PREFIX[table], table === 'groups' ? 6 : 8), ...row, createdAt: row.createdAt || new Date().toISOString() };
     if (table === 'groups') { row.members ||= row.ownerId ? [row.ownerId] : []; row.status ||= 'open'; row.currency ||= 'INR'; }
-    if ((table === 'expenses' || table === 'contributions') && !row.date) row.date = row.createdAt.slice(0, 10);
-    if (row.createdBy === undefined && table !== 'groups') row.createdBy = row.userId || (row.paidBy !== 'pool' && row.paidBy) || 'cli';
+    if (table !== 'groups' && !row.date) row.date = row.createdAt.slice(0, 10);
+    if (table === 'transfers') row.purpose ||= 'other';
+    if (row.createdBy === undefined && table !== 'groups') row.createdBy = row.userId || (row.paidBy !== 'pool' && row.paidBy) || (row.from !== 'pool' && row.from) || 'cli';
     const db = freshDb();
     if (db[table].some((r) => r.id === row.id)) die(`Duplicate id ${row.id}`);
     db[table].push(row);
@@ -212,6 +214,18 @@ function check(db) {
     if (!(Number(e.amount) > 0)) p.push(`expenses ${e.id}: amount must be > 0`);
     if (e.paidBy !== 'pool' && !users.has(e.paidBy)) p.push(`expenses ${e.id}: unknown payer ${e.paidBy}`);
   }
+  const expenseIds = new Set(db.expenses.map((e) => e.id));
+  for (const e of db.expenses) {
+    if (e.categories !== undefined && (!Array.isArray(e.categories) || !e.categories.length)) p.push(`expenses ${e.id}: categories must be a non-empty list`);
+    if (e.advanceOf && !expenseIds.has(e.advanceOf)) p.push(`expenses ${e.id}: advanceOf points to missing expense ${e.advanceOf}`);
+    if (e.totalCost != null && !(Number(e.totalCost) >= Number(e.amount))) p.push(`expenses ${e.id}: totalCost is less than the amount paid`);
+  }
+  for (const t of db.transfers) {
+    if (!groups.has(t.groupId)) p.push(`transfers ${t.id}: unknown group ${t.groupId}`);
+    if (!(Number(t.amount) > 0)) p.push(`transfers ${t.id}: amount must be > 0`);
+    for (const side of ['from', 'to']) if (t[side] !== 'pool' && !users.has(t[side])) p.push(`transfers ${t.id}: unknown ${side} ${t[side]}`);
+    if (t.from === t.to) p.push(`transfers ${t.id}: from and to are the same`);
+  }
   for (const c of db.contributions) {
     if (!groups.has(c.groupId)) p.push(`contributions ${c.id}: unknown group ${c.groupId}`);
     if (!(Number(c.amount) > 0)) p.push(`contributions ${c.id}: amount must be > 0`);
@@ -267,8 +281,8 @@ function balances(id) {
   const name = (uid) => (uid === 'pool' ? 'Pool cash' : db.users.find((u) => u.id === uid)?.name || uid);
   const m = (v) => money(v, g.currency);
   console.log(`\n${g.name} (${g.id}) — ${g.status}`);
-  console.log(`Capital ${m(s.capital)} · Spent ${m(s.spent)} · Pool cash ${m(s.poolCash)} · Share/person ${m(s.perHead)}\n`);
-  console.table(s.rows.map((r) => ({ member: name(r.userId), pooled: m(r.contributed), paid: m(r.paid), share: m(r.share), balance: m(r.balance) })));
+  console.log(`Capital ${m(s.capital)} · Spent ${m(s.spent)} · Pool cash ${m(s.poolCash)} · Share/person ${m(s.perHead)}${s.due ? ` · Still due on advances ${m(s.due)}` : ''}\n`);
+  console.table(s.rows.map((r) => ({ member: name(r.userId), pooled: m(r.contributed), paid: m(r.paid), sent: m(r.sent), received: m(r.received), share: m(r.share), balance: m(r.balance) })));
   console.log('Who pays whom:');
   if (!s.settlements.length) console.log('  everyone is even');
   s.settlements.forEach((t) => console.log(`  ${name(t.from)} → ${t.to === 'pool' ? 'the pool' : name(t.to)}: ${m(t.amount)}`));
@@ -276,7 +290,7 @@ function balances(id) {
 
 // ---------- main ----------
 const [cmd, ...rest] = args;
-const usage = () => console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(2, 19).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+const usage = () => console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(2, 20).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
 switch ((cmd || '').toLowerCase()) {
   case '': case 'help': case '--help': usage(); break;
   case 'create-admin': await createUser('superadmin', rest[0], rest.slice(1).join(' ')); break;

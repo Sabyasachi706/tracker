@@ -270,3 +270,48 @@ code.inline { font-family: var(--mono); font-size: .85em; background: var(--crea
 details summary { cursor: pointer; font-weight: 600; }
 ol.steps { padding-left: 20px; margin: 0; }
 ol.steps li { margin-bottom: 6px; }
+
+/* ---------- tags, filters, multi-select ---------- */
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0 2px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: .76rem; font-weight: 600;
+  padding: 2px 9px; border-radius: 999px; background: var(--cream-soft); border: 1px solid var(--line); color: var(--ink);
+}
+.tag.adv { background: var(--orange-soft); border-color: #F8C3A0; }
+button.tag { cursor: pointer; padding: 5px 12px; font-size: .82rem; }
+button.tag:hover { background: var(--cream); }
+.tag.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.filter-bar { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+.filter-bar .tag { flex: none; }
+
+fieldset.checks { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+fieldset.checks legend { font-weight: 600; font-size: .9rem; margin-bottom: 6px; padding: 0; }
+fieldset.checks small { display: block; color: var(--muted); font-size: .8rem; margin-top: 4px; }
+.check-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.check-chip { position: relative; cursor: pointer; }
+.check-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.check-chip span {
+  display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1px solid #D9D3C0;
+  background: #fff; font-size: .88rem; font-weight: 600; user-select: none;
+}
+.check-chip input:checked + span { background: var(--teal); border-color: #7FB8A8; }
+.check-chip input:checked + span::before { content: "✓ "; }
+.check-chip input:focus-visible + span { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+label.field.toggle { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--cream-soft); border: 1px solid var(--line); cursor: pointer; }
+label.field.toggle input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--orange); flex: none; }
+label.field.toggle > span { margin: 0; font-weight: 400; }
+
+/* ---------- pending dues & category bars ---------- */
+.due { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.due:first-of-type { border-top: 0; }
+.due .main { flex: 1; min-width: 160px; }
+.due .amt { text-align: right; font-weight: 800; }
+.progress { height: 6px; border-radius: 999px; background: var(--cream); margin-top: 6px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--teal); border-radius: inherit; }
+.catbar { display: grid; grid-template-columns: 120px 1fr auto; gap: 10px; align-items: center; padding: 5px 0; font-size: .9rem; }
+.catbar .bar { height: 10px; border-radius: 999px; background: var(--cream-soft); overflow: hidden; }
+.catbar .bar i { display: block; height: 100%; background: var(--blue); border-radius: inherit; }
+.catbar:nth-child(3n+2) .bar i { background: var(--teal); }
+.catbar:nth-child(3n) .bar i { background: var(--orange); }
+.settle .btn { margin-left: 4px; }

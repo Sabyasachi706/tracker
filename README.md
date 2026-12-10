@@ -28,9 +28,11 @@ DELETE FROM contributions WHERE id='C-TTUJJ7GF'
 
 ### The split
 - Members put money in two ways: **add money to the pool** (shared capital), or **pay an expense from their own pocket**.
-- Each expense is marked *paid by Pool cash* or *paid by a member*.
+- Each expense is marked *paid by Pool cash* or *paid by a member*, and can carry **several categories** (e.g. Hotel + Cab + Food). The expense list can be filtered by category, and *Spending by category* splits a multi-category expense evenly between its categories.
+- **Advance**: tick *This is an advance* when you pay part of a bigger bill upfront (e.g. a hotel booking) and optionally enter the full bill. *Pending dues* shows what is still owed, and *Pay remaining* adds the balance payment linked to the advance. Only money actually paid is split.
+- **Transfers**: *Record transfer* logs money handed from one member to another (or to/from the pool), e.g. "I sent Ravi ₹2,000 so he could pay the hotel", an advance given to someone to spend for the group, or paying back what you owe. The sender is credited and the receiver is charged. *Mark paid* on a "Who pays whom" line records a settle-up transfer in one click.
 - **Equal share** = total spent ÷ number of members.
-- **Balance** = pooled + paid personally − equal share. Positive = gets money back, negative = owes.
+- **Balance** = pooled + paid personally + sent − received − equal share. Positive = gets money back, negative = owes.
 - Cash still left in the pool goes back to the people who are owed first. **Who pays whom** lists the fewest transfers that settle everyone.
 - When everyone has paid, the owner clicks **Mark settled & lock**.
 
@@ -77,7 +79,8 @@ node scripts/gitdb.mjs "SELECT description, amount, paidBy FROM expenses WHERE g
 node scripts/gitdb.mjs "SELECT COUNT(*) FROM users"
 node scripts/gitdb.mjs "INSERT INTO contributions (groupId, userId, amount, note) VALUES ('EXP-BNSL9B', 'U-RAVI0001', 500, 'cash')"
 node scripts/gitdb.mjs "INSERT INTO expenses {\"groupId\":\"EXP-BNSL9B\",\"description\":\"Fuel\",\"amount\":800,\"paidBy\":\"pool\",\"category\":\"Transport\"}"
-node scripts/gitdb.mjs "UPDATE expenses SET amount=650, category='Food' WHERE id='E-PXNJ6B4T'"
+node scripts/gitdb.mjs "UPDATE expenses SET amount=650, categories=[\"Food\",\"Cab\"] WHERE id='E-PXNJ6B4T'"
+node scripts/gitdb.mjs "INSERT INTO transfers (groupId, from, to, amount, purpose) VALUES ('EXP-BNSL9B', 'U-RAVI0001', 'U-MEERA001', 2000, 'expense')"
 node scripts/gitdb.mjs "DELETE FROM expenses WHERE id='E-PXNJ6B4T'"
 node scripts/gitdb.mjs balances EXP-BNSL9B      # balances + who pays whom
 node scripts/gitdb.mjs create-admin asha "Asha Rao"
@@ -89,7 +92,7 @@ node scripts/gitdb.mjs validate
 - `WHERE` supports `=`, `!=`, `>`, `<`, `>=`, `<=`, `LIKE 'a%'`, joined with `AND`.
 - `DELETE` without `WHERE` is refused. Every write is checked for integrity first.
 - Flags: `--no-push` (commit only), `--no-commit` (just write the file), `--db <path>`.
-- Tables: `users`, `groups`, `contributions`, `expenses`.
+- Tables: `users`, `groups`, `contributions`, `expenses`, `transfers`.
 
 ## Data model (`data/db.json`)
 
@@ -98,7 +101,10 @@ node scripts/gitdb.mjs validate
   "users":         [{ "id": "U-…", "username": "asha", "name": "Asha Rao", "role": "superadmin|user", "salt": "…", "hash": "…", "disabled": false }],
   "groups":        [{ "id": "EXP-…", "name": "Goa trip", "currency": "INR", "ownerId": "U-…", "members": ["U-…"], "status": "open|settled" }],
   "contributions": [{ "id": "C-…", "groupId": "EXP-…", "userId": "U-…", "amount": 3000, "note": "UPI", "date": "2026-12-01", "createdBy": "U-…" }],
-  "expenses":      [{ "id": "E-…", "groupId": "EXP-…", "description": "Dinner", "amount": 2400, "paidBy": "pool|U-…", "category": "Food", "date": "2026-12-02", "createdBy": "U-…" }]
+  "expenses":      [{ "id": "E-…", "groupId": "EXP-…", "description": "Hotel booking", "amount": 5000, "paidBy": "pool|U-…", "categories": ["Hotel", "Cab"],
+                      "isAdvance": true, "totalCost": 12000, "date": "2026-12-02", "createdBy": "U-…" },
+                    { "id": "E-…", "description": "Balance: Hotel booking", "amount": 7000, "advanceOf": "E-…", "…": "…" }],
+  "transfers":     [{ "id": "T-…", "groupId": "EXP-…", "from": "U-…|pool", "to": "U-…|pool", "amount": 2000, "purpose": "expense|advance|settle|other", "note": "GPay", "date": "2026-12-03", "createdBy": "U-…" }]
 }
 ```
 
