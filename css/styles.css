@@ -257,7 +257,9 @@ td.num, th.num { text-align: right; }
   background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 12px; box-shadow: var(--shadow);
   font-size: .9rem; animation: up .18s ease-out;
 }
-.toast code { font-family: var(--mono); font-size: .78rem; color: var(--cream); display: block; margin-top: 4px; overflow-wrap: anywhere; }
+.toast .changes { margin: 4px 0 0; padding-left: 18px; font-size: .86rem; color: #E9EEF3; }
+.toast .changes li { margin: 2px 0; overflow-wrap: anywhere; }
+.toast .changes b { color: var(--cream); font-weight: 600; }
 .toast a { color: var(--teal); }
 .toast.error { background: #7A2E06; }
 

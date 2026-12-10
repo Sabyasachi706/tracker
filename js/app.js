@@ -76,11 +76,42 @@ function toast(html, kind = '') {
   $('#toasts').append(t);
   setTimeout(() => t.remove(), kind === 'error' ? 7000 : 4500);
 }
-function committed(what) {
-  const c = store.lastCommit;
-  if (!c) return toast(esc(what));
-  const link = c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">view commit</a>` : '';
-  toast(`${esc(what)}${c.local ? ' (saved in this browser)' : link}<code>${esc(c.statement)}</code>`);
+/**
+ * Confirmation after a save: a title plus only the details that changed
+ * (e.g. "Amount: ₹5,000 → ₹6,000"). The full commit stays in git history.
+ */
+function committed(what, details = []) {
+  const lines = (Array.isArray(details) ? details : [details]).filter(Boolean);
+  const list = lines.length ? `<ul class="changes">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>` : '';
+  toast(`<b>${esc(what)}</b>${list}`);
+}
+
+const FIELD_LABELS = {
+  description: 'Description', amount: 'Amount', paidBy: 'Paid by', categories: 'Categories', isAdvance: 'Advance',
+  totalCost: 'Full bill', date: 'Date', userId: 'Contributed by', note: 'Note', from: 'Sent by', to: 'Received by',
+  purpose: 'Purpose', name: 'Name', currency: 'Currency',
+};
+function showValue(key, val, cur) {
+  if (key === 'isAdvance') return val ? 'Yes' : 'No'; // missing on older records = No
+  if (val === undefined || val === null || val === '' || (Array.isArray(val) && !val.length)) return '—';
+  if (key === 'amount' || key === 'totalCost') return money(val, cur);
+  if (['paidBy', 'userId', 'from', 'to'].includes(key)) return nameOf(val);
+  if (key === 'categories') return val.map((c) => cat(c)[0]).join(', ');
+  if (key === 'date') return fmtDate(val);
+  if (key === 'purpose') return PURPOSES[val] || val;
+  return String(val);
+}
+/** Lines like "<b>Amount</b>: ₹5,000 → ₹6,000" for the fields an edit actually changed. */
+function changeLines(before, patch, cur) {
+  const old = { ...before, categories: 'categories' in patch ? categoriesOf(before) : before.categories };
+  const out = [];
+  for (const [k, v] of Object.entries(patch)) {
+    if (!(k in FIELD_LABELS)) continue;
+    const a = showValue(k, old[k], cur);
+    const b = showValue(k, v, cur);
+    if (a !== b) out.push(`<b>${FIELD_LABELS[k]}</b>: ${esc(a)} → ${esc(b)}`);
+  }
+  return out.length ? out : ['No changes'];
 }
 
 function fieldHtml(f) {
@@ -293,7 +324,7 @@ async function doRegister(form) {
     return row;
   });
   localStorage.setItem(SESSION, row.id);
-  committed(`Account created${row.role === 'superadmin' ? ' — you are the superadmin' : ''}.`);
+  committed('Account created', row.role === 'superadmin' ? 'You are the superadmin' : '');
   go('#/home');
 }
 
@@ -701,7 +732,7 @@ const actions = {
         const u = me();
         const row = { id: rid('EXP', 6), name: v.name, description: v.description, currency: v.currency, ownerId: u.id, members: [u.id], status: 'open', createdAt: nowIso() };
         await store.insert('groups', row);
-        committed(`Group “${row.name}” created.`);
+        committed('Group created', `“${esc(row.name)}” · ID ${esc(row.id)}`);
         location.hash = `#/group/${row.id}`;
       },
     });
@@ -721,7 +752,7 @@ const actions = {
           if (g.status === 'settled') throw new Error('That group is settled and closed.');
           if (!g.members.includes(u.id)) g.members.push(u.id);
         });
-        committed('Joined the group.');
+        committed('Joined the group');
         location.hash = `#/group/${id}`;
       },
     });
@@ -742,7 +773,7 @@ const actions = {
           assertOpen(x);
           if (!x.members.includes(user.id)) x.members.push(user.id);
         });
-        committed(`${user.name} added.`);
+        committed('Member added', esc(user.name));
       },
     });
   },
@@ -758,7 +789,7 @@ const actions = {
         assertOpen(x);
         x.members = x.members.filter((m) => m !== d.id);
       });
-      committed('Member removed.');
+      committed('Member removed', esc(nameOf(d.id)));
     });
   },
 
@@ -772,7 +803,7 @@ const actions = {
         { name: 'description', label: 'Description', type: 'textarea', value: g.description, maxlength: 200 },
         ...(hasData ? [] : [{ name: 'currency', label: 'Currency', type: 'select', value: g.currency, options: CURRENCIES.map((c) => [c, c]) }]),
       ],
-      onSubmit: async (v) => { await store.update('groups', { id: g.id }, v); committed('Group updated.'); },
+      onSubmit: async (v) => { await store.update('groups', { id: g.id }, v); committed('Group updated', changeLines(g, v, g.currency)); },
     });
   },
 
@@ -781,7 +812,7 @@ const actions = {
     const settle = g.status !== 'settled';
     confirmBox(settle ? 'Mark as settled?' : 'Reopen group?', settle ? 'Use this once everyone has paid according to “Who pays whom”. The group gets locked so nothing changes by accident.' : 'Members will be able to add and edit records again.', settle ? 'Mark settled' : 'Reopen', async () => {
       await store.update('groups', { id: g.id }, { status: settle ? 'settled' : 'open' });
-      committed(settle ? 'Group settled and locked.' : 'Group reopened.');
+      committed(settle ? 'Group settled and locked' : 'Group reopened');
     });
   },
 
@@ -799,7 +830,7 @@ const actions = {
           db.contributions = db.contributions.filter((c) => c.groupId !== g.id);
           db.groups = db.groups.filter((x) => x.id !== g.id);
         });
-        committed('Group deleted.');
+        committed('Group deleted');
         location.hash = '#/home';
       },
     });
@@ -814,7 +845,7 @@ const actions = {
         const { category, ...patch } = expensePatch(v, g);
         const row = { id: rid('E'), groupId: g.id, ...patch, createdBy: me().id, createdAt: nowIso() };
         await store.insert('expenses', row);
-        committed(row.isAdvance ? 'Advance added.' : 'Expense added.');
+        committed(row.isAdvance ? 'Advance added' : 'Expense added', `“${esc(row.description)}” · ${money(row.amount, g.currency)} · paid by ${esc(nameOf(row.paidBy))}`);
       },
     });
   },
@@ -825,8 +856,9 @@ const actions = {
       title: 'Edit expense', fields: expenseFields(g, e),
       onSubmit: async (v) => {
         assertOpen(g);
-        await store.update('expenses', { id: e.id }, { ...expensePatch(v, g), updatedBy: me().id });
-        committed('Expense updated.');
+        const patch = expensePatch(v, g);
+        await store.update('expenses', { id: e.id }, { ...patch, updatedBy: me().id });
+        committed(`Updated “${e.description}”`, changeLines(e, patch, g.currency));
       },
     });
   },
@@ -836,7 +868,7 @@ const actions = {
     confirmBox('Delete expense?', `“${esc(e.description)}” — ${money(e.amount, currentGroup().currency)}${linked ? `<br>Its ${linked} balance payment${linked === 1 ? '' : 's'} will stay as normal expenses.` : ''}`, 'Delete', async () => {
       assertOpen(currentGroup());
       await store.remove('expenses', { id: e.id });
-      committed('Expense deleted.');
+      committed('Expense deleted', `“${esc(e.description)}” · ${money(e.amount, currentGroup().currency)}`);
     });
   },
 
@@ -849,7 +881,7 @@ const actions = {
         const row = { id: rid('C'), groupId: g.id, userId: v.userId, amount: amountOk(v.amount), note: v.note, date: v.date, createdBy: me().id, createdAt: nowIso() };
         if (!g.members.includes(row.userId)) throw new Error('Contributor must be a member.');
         await store.insert('contributions', row);
-        committed('Contribution added.');
+        committed('Added to pool', `${esc(nameOf(row.userId))} · ${money(row.amount, g.currency)}`);
       },
     });
   },
@@ -860,8 +892,9 @@ const actions = {
       title: 'Edit contribution', fields: contributionFields(g, c),
       onSubmit: async (v) => {
         assertOpen(g);
-        await store.update('contributions', { id: c.id }, { userId: v.userId, amount: amountOk(v.amount), note: v.note, date: v.date, updatedBy: me().id });
-        committed('Contribution updated.');
+        const patch = { userId: v.userId, amount: amountOk(v.amount), note: v.note, date: v.date };
+        await store.update('contributions', { id: c.id }, { ...patch, updatedBy: me().id });
+        committed('Contribution updated', changeLines(c, patch, g.currency));
       },
     });
   },
@@ -870,7 +903,7 @@ const actions = {
     confirmBox('Delete contribution?', `${esc(nameOf(c.userId))} — ${money(c.amount, currentGroup().currency)}`, 'Delete', async () => {
       assertOpen(currentGroup());
       await store.remove('contributions', { id: c.id });
-      committed('Contribution deleted.');
+      committed('Contribution deleted', `${esc(nameOf(c.userId))} · ${money(c.amount, currentGroup().currency)}`);
     });
   },
 
@@ -889,7 +922,8 @@ const actions = {
         assertOpen(g);
         const { category, ...patch } = expensePatch(v, g);
         await store.insert('expenses', { id: rid('E'), groupId: g.id, ...patch, advanceOf: adv.id, createdBy: me().id, createdAt: nowIso() });
-        committed('Payment added.');
+        const left = summarize(g, store.db).advances.find((a) => a.id === adv.id);
+        committed('Payment added', [`${money(patch.amount, g.currency)} toward “${esc(adv.description)}”`, left?.total ? (left.due > 0 ? `${money(left.due, g.currency)} still due` : 'Fully paid ✓') : '']);
       },
     });
   },
@@ -901,9 +935,10 @@ const actions = {
       fields: transferFields(g), submit: 'Record transfer',
       onSubmit: async (v) => {
         assertOpen(g);
-        await store.insert('transfers', { id: rid('T'), groupId: g.id, ...transferPatch(v, g), createdBy: me().id, createdAt: nowIso() });
+        const patch = transferPatch(v, g);
+        await store.insert('transfers', { id: rid('T'), groupId: g.id, ...patch, createdBy: me().id, createdAt: nowIso() });
         ui.tab[g.id] = 'transfers';
-        committed('Transfer recorded.');
+        committed('Transfer recorded', `${esc(nameOf(patch.from))} → ${esc(nameOf(patch.to))} · ${money(patch.amount, g.currency)}`);
       },
     });
   },
@@ -914,8 +949,9 @@ const actions = {
       title: 'Edit transfer', fields: transferFields(g, t),
       onSubmit: async (v) => {
         assertOpen(g);
-        await store.update('transfers', { id: t.id }, { ...transferPatch(v, g), updatedBy: me().id });
-        committed('Transfer updated.');
+        const patch = transferPatch(v, g);
+        await store.update('transfers', { id: t.id }, { ...patch, updatedBy: me().id });
+        committed('Transfer updated', changeLines(t, patch, g.currency));
       },
     });
   },
@@ -924,7 +960,7 @@ const actions = {
     confirmBox('Delete transfer?', `${esc(nameOf(t.from))} → ${esc(nameOf(t.to))} — ${money(t.amount, currentGroup().currency)}`, 'Delete', async () => {
       assertOpen(currentGroup());
       await store.remove('transfers', { id: t.id });
-      committed('Transfer deleted.');
+      committed('Transfer deleted', `${esc(nameOf(t.from))} → ${esc(nameOf(t.to))} · ${money(t.amount, currentGroup().currency)}`);
     });
   },
   'mark-paid'(d) {
@@ -941,7 +977,7 @@ const actions = {
         assertOpen(g);
         const patch = transferPatch({ ...v, from: d.from, to: d.to, purpose: 'settle' }, g);
         await store.insert('transfers', { id: rid('T'), groupId: g.id, ...patch, createdBy: me().id, createdAt: nowIso() });
-        committed('Payment recorded.');
+        committed('Payment recorded', `${esc(nameOf(d.from))} → ${d.to === 'pool' ? 'the pool' : esc(nameOf(d.to))} · ${money(patch.amount, g.currency)}`);
       },
     });
   },
@@ -953,12 +989,12 @@ const actions = {
     if (toUser && store.db.users.filter((y) => y.role === 'superadmin').length <= 1) return toast('There must always be at least one superadmin.', 'error');
     confirmBox(toUser ? 'Remove superadmin?' : 'Make superadmin?', `${esc(x.name)} will ${toUser ? 'lose' : 'get'} full control over all users and groups.`, 'Confirm', async () => {
       await store.update('users', { id: x.id }, { role: toUser ? 'user' : 'superadmin' });
-      committed('Role updated.');
+      committed('Role updated', `${esc(x.name)} → ${toUser ? 'user' : 'superadmin'}`);
     });
   },
   'toggle-disabled'(d) {
     const x = userById(d.id);
-    store.update('users', { id: x.id }, { disabled: !x.disabled }).then(() => { committed(x.disabled ? 'User enabled.' : 'User disabled.'); render(); }, (e) => toast(esc(e.message), 'error'));
+    store.update('users', { id: x.id }, { disabled: !x.disabled }).then(() => { committed(x.disabled ? 'User enabled' : 'User disabled'); render(); }, (e) => toast(esc(e.message), 'error'));
   },
   'reset-password'(d) {
     const x = userById(d.id);
@@ -968,7 +1004,7 @@ const actions = {
       onSubmit: async (v) => {
         const bad = validatePassword(v.password); if (bad) throw new Error(bad);
         await store.update('users', { id: x.id }, await hashPassword(v.password));
-        committed('Password reset.');
+        committed('Password reset');
       },
     });
   },
@@ -983,7 +1019,7 @@ const actions = {
         db2.groups.forEach((g) => { g.members = g.members.filter((m) => m !== x.id); });
         db2.users = db2.users.filter((y) => y.id !== x.id);
       });
-      committed('User deleted.');
+      committed('User deleted');
     });
   },
   'download-db'() {
@@ -1006,7 +1042,7 @@ const actions = {
     const u = me();
     openForm({
       title: 'Change name', fields: [{ name: 'name', label: 'Your name', required: true, value: u.name, maxlength: 40 }],
-      onSubmit: async (v) => { await store.update('users', { id: u.id }, { name: v.name }); committed('Name updated.'); },
+      onSubmit: async (v) => { await store.update('users', { id: u.id }, { name: v.name }); committed('Name updated', changeLines(u, { name: v.name })); },
     });
   },
   'change-password'() {
@@ -1021,7 +1057,7 @@ const actions = {
         if (!(await verifyPassword(v.current, u))) throw new Error('Current password is wrong.');
         const bad = validatePassword(v.password); if (bad) throw new Error(bad);
         await store.update('users', { id: u.id }, await hashPassword(v.password));
-        committed('Password changed.');
+        committed('Password changed');
       },
     });
   },
