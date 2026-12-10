@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:31:27.441Z"
+    "updatedAt": "2026-12-10T11:32:04.536Z"
   },
   "users": [
     {
@@ -69,18 +69,6 @@
       "createdAt": "2026-12-10T10:47:07.089Z"
     },
     {
-      "id": "EXP-SL58P8",
-      "name": "Trip to goa",
-      "description": "",
-      "currency": "INR",
-      "ownerId": "U-98R6PFVT",
-      "members": [
-        "U-98R6PFVT"
-      ],
-      "status": "open",
-      "createdAt": "2026-12-10T11:28:02.907Z"
-    },
-    {
       "id": "EXP-3K6SKQ",
       "name": "Gg",
       "description": "",
@@ -134,21 +122,6 @@
       "createdAt": "2026-12-10T11:16:51.336Z"
     },
     {
-      "id": "E-MQP29JXF",
-      "groupId": "EXP-SL58P8",
-      "description": "Dinner",
-      "amount": 500,
-      "paidBy": "U-98R6PFVT",
-      "categories": [
-        "Groceries"
-      ],
-      "date": "2026-12-10",
-      "isAdvance": false,
-      "totalCost": null,
-      "createdBy": "U-98R6PFVT",
-      "createdAt": "2026-12-10T11:28:19.071Z"
-    },
-    {
       "id": "E-DZMWQBA3",
       "groupId": "EXP-3K6SKQ",
       "description": "Gg",
@@ -162,21 +135,6 @@
       "totalCost": null,
       "createdBy": "U-98R6PFVT",
       "createdAt": "2026-12-10T11:30:01.539Z"
-    },
-    {
-      "id": "E-SHF4XHHW",
-      "groupId": "EXP-SL58P8",
-      "description": "Ggg",
-      "amount": 66,
-      "paidBy": "U-98R6PFVT",
-      "categories": [
-        "Activities"
-      ],
-      "date": "2026-12-10",
-      "isAdvance": false,
-      "totalCost": null,
-      "createdBy": "U-98R6PFVT",
-      "createdAt": "2026-12-10T11:30:51.562Z"
     }
   ],
   "transfers": [
