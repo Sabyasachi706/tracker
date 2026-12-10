@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:28:03.640Z"
+    "updatedAt": "2026-12-10T11:28:19.870Z"
   },
   "users": [
     {
@@ -118,6 +118,21 @@
       "totalCost": 26000,
       "createdBy": "U-SSCZZ7C7",
       "createdAt": "2026-12-10T11:16:51.336Z"
+    },
+    {
+      "id": "E-MQP29JXF",
+      "groupId": "EXP-SL58P8",
+      "description": "Dinner",
+      "amount": 500,
+      "paidBy": "U-98R6PFVT",
+      "categories": [
+        "Groceries"
+      ],
+      "date": "2026-12-10",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-98R6PFVT",
+      "createdAt": "2026-12-10T11:28:19.071Z"
     }
   ],
   "transfers": [
