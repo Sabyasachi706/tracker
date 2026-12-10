@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T10:50:25.518Z"
+    "updatedAt": "2026-12-10T10:52:45.491Z"
   },
   "users": [
     {
@@ -41,7 +41,8 @@
       "currency": "INR",
       "ownerId": "U-RASZD968",
       "members": [
-        "U-RASZD968"
+        "U-RASZD968",
+        "U-SSCZZ7C7"
       ],
       "status": "open",
       "createdAt": "2026-12-10T10:47:07.089Z"
