@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T10:47:07.880Z"
+    "updatedAt": "2026-12-10T10:49:07.851Z"
   },
   "users": [
     {
@@ -13,6 +13,15 @@
       "salt": "947fd7e7d2ca0d22721b5dd4fe641dee",
       "hash": "ced2a664aaf25a959909540970bb67618ff7b08f1264cc0ba992dc7be67596c2",
       "createdAt": "2026-12-10T10:46:01.450Z"
+    },
+    {
+      "id": "U-SSCZZ7C7",
+      "username": "bijay_7098",
+      "name": "Bijay Shankar Jaiswara",
+      "role": "user",
+      "salt": "29bf01faf15c77d07fb535232c4641bd",
+      "hash": "2046fccd3ce77d1291204e3873c26573077161ce968b995be71d38d726a5dc02",
+      "createdAt": "2026-12-10T10:49:07.095Z"
     }
   ],
   "groups": [
