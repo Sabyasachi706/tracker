@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T10:52:45.491Z"
+    "updatedAt": "2026-12-10T10:52:54.727Z"
   },
   "users": [
     {
@@ -42,7 +42,8 @@
       "ownerId": "U-RASZD968",
       "members": [
         "U-RASZD968",
-        "U-SSCZZ7C7"
+        "U-SSCZZ7C7",
+        "U-CCRQ3WBY"
       ],
       "status": "open",
       "createdAt": "2026-12-10T10:47:07.089Z"
