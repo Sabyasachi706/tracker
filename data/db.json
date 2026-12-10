@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:27:01.848Z"
+    "updatedAt": "2026-12-10T11:28:03.640Z"
   },
   "users": [
     {
@@ -65,6 +65,18 @@
       ],
       "status": "open",
       "createdAt": "2026-12-10T10:47:07.089Z"
+    },
+    {
+      "id": "EXP-SL58P8",
+      "name": "Trip to goa",
+      "description": "",
+      "currency": "INR",
+      "ownerId": "U-98R6PFVT",
+      "members": [
+        "U-98R6PFVT"
+      ],
+      "status": "open",
+      "createdAt": "2026-12-10T11:28:02.907Z"
     }
   ],
   "contributions": [],
