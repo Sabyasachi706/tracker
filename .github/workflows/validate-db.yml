@@ -1,0 +1,16 @@
+# Rejects a push that would leave data/db.json broken (bad JSON, missing tables,
+# duplicate ids, dangling references, negative amounts).
+name: Validate database
+on:
+  push:
+    paths: ['data/db.json']
+  pull_request:
+    paths: ['data/db.json']
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/gitdb.mjs validate
