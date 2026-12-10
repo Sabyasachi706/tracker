@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T10:46:02.200Z"
+    "updatedAt": "2026-12-10T10:47:07.880Z"
   },
   "users": [
     {
@@ -15,7 +15,20 @@
       "createdAt": "2026-12-10T10:46:01.450Z"
     }
   ],
-  "groups": [],
+  "groups": [
+    {
+      "id": "EXP-AC3MM2",
+      "name": "Sikkim Trip",
+      "description": "",
+      "currency": "INR",
+      "ownerId": "U-RASZD968",
+      "members": [
+        "U-RASZD968"
+      ],
+      "status": "open",
+      "createdAt": "2026-12-10T10:47:07.089Z"
+    }
+  ],
   "contributions": [],
   "expenses": []
 }
