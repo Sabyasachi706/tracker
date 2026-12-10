@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "token": {
+    "iv": "ou8cnOFG3YLLvIsV",
+    "ct": "mdv7JidXIxLAEEqEdAzURO2JYmujCrxRyTtpR65PRltuN5wYVeLAd/o6lc3Yo0fjq3xIJ+Xdu5beF7GZMMthbFc1JYIS2l2zMOwMre2IbZ69apTjlnrJhu29hgIMr24y5+b4COeTpBmO11sN8Q=="
+  },
+  "invite": {
+    "salt": "c428da97daa51ee418f3b700fb70cf17",
+    "iv": "w9I/QQK4hwVfR5lw",
+    "ct": "/omLIx1lseUUSfA+BSbFCJP8GklAWL/NKCBVJiNEjP+TpqtVqyq0V+U6f/kVTeNAeQ/r2koZP3KkPAkYsbplKR9dWjI1l4gc+HHcGdugMCc="
+  },
+  "users": {
+    "U-RASZD968": {
+      "salt": "120b1c104eeda37534a39c206d2df066",
+      "iv": "Ppo4eMjk6TIZy48h",
+      "ct": "9j8jh5rmP0zq7ZUQwHR7E/eg7KXb6+VPSnFCpt8b1O8msHG3HqfMA14vnM5gZyrw+fgvnluwZD1mE0i+v4zMuerhHEEjZx9pG7r0BgrObqk="
+    }
+  },
+  "updatedAt": "2026-12-10T11:51:17.636Z"
+}
