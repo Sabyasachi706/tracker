@@ -14,7 +14,12 @@
       "salt": "120b1c104eeda37534a39c206d2df066",
       "iv": "Ppo4eMjk6TIZy48h",
       "ct": "9j8jh5rmP0zq7ZUQwHR7E/eg7KXb6+VPSnFCpt8b1O8msHG3HqfMA14vnM5gZyrw+fgvnluwZD1mE0i+v4zMuerhHEEjZx9pG7r0BgrObqk="
+    },
+    "U-SSCZZ7C7": {
+      "salt": "c6a6514fd775921dc0606407c5eb1256",
+      "iv": "rlQjS2ZbD/j1jPVB",
+      "ct": "y2yOKKKwW1EcH9QIjI9aBNuIP1bJCGlSw+NFZuZ8Na4wWT0mVr4XM4X2X2euz7WqJmMjim2KjkjKypS/Z0PcikDJ7sXgJSThVVwkVz9j0xo="
     }
   },
-  "updatedAt": "2026-12-10T11:51:17.636Z"
+  "updatedAt": "2026-12-15T13:43:17.199Z"
 }
