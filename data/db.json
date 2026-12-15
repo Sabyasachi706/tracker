@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T14:00:37.131Z"
+    "updatedAt": "2026-12-15T14:01:07.851Z"
   },
   "users": [
     {
@@ -219,7 +219,7 @@
       "groupId": "EXP-AC3MM2",
       "description": "Oxygen tank",
       "amount": 500,
-      "paidBy": "U-RASZD968",
+      "paidBy": "pool",
       "categories": [
         "Utilities"
       ],
@@ -227,7 +227,9 @@
       "isAdvance": false,
       "totalCost": null,
       "createdBy": "U-RASZD968",
-      "createdAt": "2026-12-15T13:51:30.521Z"
+      "createdAt": "2026-12-15T13:51:30.521Z",
+      "updatedBy": "U-RASZD968",
+      "updatedAt": "2026-12-15T14:01:07.851Z"
     },
     {
       "id": "E-9WL9VDPV",
