@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T13:53:58.658Z"
+    "updatedAt": "2026-12-15T13:55:57.551Z"
   },
   "users": [
     {
@@ -235,6 +235,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-15T13:53:39.682Z"
+    },
+    {
+      "id": "E-KB7R2AMG",
+      "groupId": "EXP-AC3MM2",
+      "description": "Gave for Cleaning",
+      "amount": 60,
+      "paidBy": "U-RASZD968",
+      "categories": [
+        "Other"
+      ],
+      "date": "2026-12-15",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-15T13:55:56.637Z"
     }
   ],
   "transfers": [
