@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T13:44:23.869Z"
+    "updatedAt": "2026-12-15T13:44:51.607Z"
   },
   "users": [
     {
@@ -112,6 +112,21 @@
       "totalCost": null,
       "createdBy": "U-SSCZZ7C7",
       "createdAt": "2026-12-15T13:44:22.904Z"
+    },
+    {
+      "id": "E-NRMKCV6H",
+      "groupId": "EXP-AC3MM2",
+      "description": "Hotel booking from MMT",
+      "amount": 1386,
+      "paidBy": "U-RASZD968",
+      "categories": [
+        "Hotel"
+      ],
+      "date": "2026-12-15",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-15T13:44:50.781Z"
     }
   ],
   "transfers": [
