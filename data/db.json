@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-10T11:32:35.740Z"
+    "updatedAt": "2026-12-15T13:44:23.869Z"
   },
   "users": [
     {
@@ -97,6 +97,21 @@
       "totalCost": 26000,
       "createdBy": "U-SSCZZ7C7",
       "createdAt": "2026-12-10T11:16:51.336Z"
+    },
+    {
+      "id": "E-WQ8M3KWZ",
+      "groupId": "EXP-AC3MM2",
+      "description": "Extra room at Gangtok Central Rooms",
+      "amount": 800,
+      "paidBy": "U-SSCZZ7C7",
+      "categories": [
+        "Hotel"
+      ],
+      "date": "2026-12-14",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-SSCZZ7C7",
+      "createdAt": "2026-12-15T13:44:22.904Z"
     }
   ],
   "transfers": [
