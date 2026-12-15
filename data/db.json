@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T13:59:22.424Z"
+    "updatedAt": "2026-12-15T13:59:57.805Z"
   },
   "users": [
     {
@@ -251,7 +251,7 @@
       "groupId": "EXP-AC3MM2",
       "description": "Bus",
       "amount": 720,
-      "paidBy": "U-RASZD968",
+      "paidBy": "pool",
       "categories": [
         "Travel"
       ],
@@ -259,7 +259,9 @@
       "isAdvance": false,
       "totalCost": null,
       "createdBy": "U-RASZD968",
-      "createdAt": "2026-12-15T13:53:39.682Z"
+      "createdAt": "2026-12-15T13:53:39.682Z",
+      "updatedBy": "U-RASZD968",
+      "updatedAt": "2026-12-15T13:59:57.805Z"
     },
     {
       "id": "E-KB7R2AMG",
