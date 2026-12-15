@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T13:46:12.115Z"
+    "updatedAt": "2026-12-15T13:48:05.579Z"
   },
   "users": [
     {
@@ -172,6 +172,18 @@
       "date": "2026-12-10",
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-10T11:12:58.711Z"
+    },
+    {
+      "id": "T-ZPNDFW7W",
+      "groupId": "EXP-AC3MM2",
+      "from": "U-CCRQ3WBY",
+      "to": "U-RASZD968",
+      "amount": 1000,
+      "purpose": "expense",
+      "note": "for nathula",
+      "date": "2026-12-15",
+      "createdBy": "U-CCRQ3WBY",
+      "createdAt": "2026-12-15T13:48:04.649Z"
     }
   ]
 }
