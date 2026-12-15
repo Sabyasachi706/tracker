@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T13:59:57.805Z"
+    "updatedAt": "2026-12-15T14:00:37.131Z"
   },
   "users": [
     {
@@ -266,7 +266,7 @@
     {
       "id": "E-KB7R2AMG",
       "groupId": "EXP-AC3MM2",
-      "description": "Gave for Cleaning",
+      "description": "Sikkim Cleaning",
       "amount": 60,
       "paidBy": "pool",
       "categories": [
@@ -278,7 +278,7 @@
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-15T13:55:56.637Z",
       "updatedBy": "U-RASZD968",
-      "updatedAt": "2026-12-15T13:59:22.424Z"
+      "updatedAt": "2026-12-15T14:00:37.131Z"
     }
   ],
   "transfers": [
