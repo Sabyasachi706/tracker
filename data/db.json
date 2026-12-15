@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T13:55:57.551Z"
+    "updatedAt": "2026-12-15T13:57:27.514Z"
   },
   "users": [
     {
@@ -58,7 +58,18 @@
       "createdAt": "2026-12-10T10:47:07.089Z"
     }
   ],
-  "contributions": [],
+  "contributions": [
+    {
+      "id": "C-HEWT89AN",
+      "groupId": "EXP-AC3MM2",
+      "userId": "U-RASZD968",
+      "amount": 5000,
+      "note": "Cash kept with me",
+      "date": "2026-12-15",
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-15T13:57:26.602Z"
+    }
+  ],
   "expenses": [
     {
       "id": "E-CFQTQ4TY",
