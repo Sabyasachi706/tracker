@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T14:13:39.411Z"
+    "updatedAt": "2026-12-15T14:14:39.917Z"
   },
   "users": [
     {
@@ -182,23 +182,6 @@
       "createdAt": "2026-12-15T13:49:12.391Z",
       "updatedBy": "U-RASZD968",
       "updatedAt": "2026-12-15T14:01:27.578Z"
-    },
-    {
-      "id": "E-4FGJAR66",
-      "groupId": "EXP-AC3MM2",
-      "description": "Lunch and breakfast",
-      "amount": 800,
-      "paidBy": "pool",
-      "categories": [
-        "Food"
-      ],
-      "date": "2026-12-15",
-      "isAdvance": false,
-      "totalCost": null,
-      "createdBy": "U-CCRQ3WBY",
-      "createdAt": "2026-12-15T13:50:37.436Z",
-      "updatedBy": "U-CCRQ3WBY",
-      "updatedAt": "2026-12-15T13:58:04.360Z"
     },
     {
       "id": "E-HZ67WH5S",
