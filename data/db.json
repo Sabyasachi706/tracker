@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T14:01:51.015Z"
+    "updatedAt": "2026-12-15T14:07:25.566Z"
   },
   "users": [
     {
@@ -173,14 +173,15 @@
       "amount": 3500,
       "paidBy": "U-SSCZZ7C7",
       "categories": [
-        "Cab",
-        "Transport"
+        "Cab"
       ],
       "date": "2026-12-15",
       "isAdvance": false,
       "totalCost": null,
       "createdBy": "U-SSCZZ7C7",
-      "createdAt": "2026-12-15T13:46:11.319Z"
+      "createdAt": "2026-12-15T13:46:11.319Z",
+      "updatedBy": "U-SSCZZ7C7",
+      "updatedAt": "2026-12-15T14:07:25.566Z"
     },
     {
       "id": "E-8B6WK8PW",
