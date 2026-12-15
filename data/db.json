@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T13:58:04.360Z"
+    "updatedAt": "2026-12-15T13:58:29.962Z"
   },
   "users": [
     {
@@ -185,7 +185,7 @@
       "groupId": "EXP-AC3MM2",
       "description": "For Nathula",
       "amount": 3000,
-      "paidBy": "U-RASZD968",
+      "paidBy": "pool",
       "categories": [
         "Cab"
       ],
@@ -193,7 +193,9 @@
       "isAdvance": false,
       "totalCost": null,
       "createdBy": "U-RASZD968",
-      "createdAt": "2026-12-15T13:49:12.391Z"
+      "createdAt": "2026-12-15T13:49:12.391Z",
+      "updatedBy": "U-RASZD968",
+      "updatedAt": "2026-12-15T13:58:29.962Z"
     },
     {
       "id": "E-4FGJAR66",
