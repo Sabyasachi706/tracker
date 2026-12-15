@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T14:01:27.578Z"
+    "updatedAt": "2026-12-15T14:01:51.015Z"
   },
   "users": [
     {
@@ -154,7 +154,7 @@
       "groupId": "EXP-AC3MM2",
       "description": "dinner",
       "amount": 360,
-      "paidBy": "U-RASZD968",
+      "paidBy": "pool",
       "categories": [
         "Food"
       ],
@@ -162,7 +162,9 @@
       "isAdvance": false,
       "totalCost": null,
       "createdBy": "U-RASZD968",
-      "createdAt": "2026-12-15T13:46:09.516Z"
+      "createdAt": "2026-12-15T13:46:09.516Z",
+      "updatedBy": "U-RASZD968",
+      "updatedAt": "2026-12-15T14:01:51.015Z"
     },
     {
       "id": "E-T6J5KNAF",
