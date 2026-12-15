@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T13:53:40.306Z"
+    "updatedAt": "2026-12-15T13:53:58.658Z"
   },
   "users": [
     {
@@ -209,7 +209,7 @@
       "groupId": "EXP-AC3MM2",
       "description": "Fruits",
       "amount": 230,
-      "paidBy": "pool",
+      "paidBy": "U-CCRQ3WBY",
       "categories": [
         "Food"
       ],
@@ -217,7 +217,9 @@
       "isAdvance": false,
       "totalCost": null,
       "createdBy": "U-CCRQ3WBY",
-      "createdAt": "2026-12-15T13:53:05.604Z"
+      "createdAt": "2026-12-15T13:53:05.604Z",
+      "updatedBy": "U-RASZD968",
+      "updatedAt": "2026-12-15T13:53:58.658Z"
     },
     {
       "id": "E-QN3K89ML",
