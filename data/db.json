@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T17:58:56.232Z"
+    "updatedAt": "2026-12-16T18:00:50.155Z"
   },
   "users": [
     {
@@ -427,6 +427,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T17:58:54.556Z"
+    },
+    {
+      "id": "E-RJ3P6WRK",
+      "groupId": "EXP-AC3MM2",
+      "description": "Chai at oxygen",
+      "amount": 40,
+      "paidBy": "pool",
+      "categories": [
+        "Food"
+      ],
+      "date": "2026-12-16",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T18:00:48.413Z"
     }
   ],
   "transfers": [
