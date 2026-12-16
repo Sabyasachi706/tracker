@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T18:00:50.155Z"
+    "updatedAt": "2026-12-16T18:01:52.675Z"
   },
   "users": [
     {
@@ -442,6 +442,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T18:00:48.413Z"
+    },
+    {
+      "id": "E-JFRNB538",
+      "groupId": "EXP-AC3MM2",
+      "description": "Souvenir",
+      "amount": 200,
+      "paidBy": "pool",
+      "categories": [
+        "Shopping"
+      ],
+      "date": "2026-12-16",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T18:01:51.030Z"
     }
   ],
   "transfers": [
