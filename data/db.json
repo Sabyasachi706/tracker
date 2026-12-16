@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T17:55:51.035Z"
+    "updatedAt": "2026-12-16T17:57:06.536Z"
   },
   "users": [
     {
@@ -397,6 +397,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T17:55:49.038Z"
+    },
+    {
+      "id": "E-ZZVXZQZA",
+      "groupId": "EXP-AC3MM2",
+      "description": "Auto bhada",
+      "amount": 189,
+      "paidBy": "U-RASZD968",
+      "categories": [
+        "Transport"
+      ],
+      "date": "2026-12-16",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T17:57:05.085Z"
     }
   ],
   "transfers": [
