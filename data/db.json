@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T17:57:06.536Z"
+    "updatedAt": "2026-12-16T17:58:56.232Z"
   },
   "users": [
     {
@@ -412,6 +412,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T17:57:05.085Z"
+    },
+    {
+      "id": "E-A67B3TP2",
+      "groupId": "EXP-AC3MM2",
+      "description": "Sikkim tourism certificate",
+      "amount": 150,
+      "paidBy": "pool",
+      "categories": [
+        "Utilities"
+      ],
+      "date": "2026-12-16",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T17:58:54.556Z"
     }
   ],
   "transfers": [
