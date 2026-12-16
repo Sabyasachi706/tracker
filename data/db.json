@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T17:47:46.658Z"
+    "updatedAt": "2026-12-16T17:48:52.764Z"
   },
   "users": [
     {
@@ -352,6 +352,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T17:47:29.231Z"
+    },
+    {
+      "id": "E-LJM3G7QR",
+      "groupId": "EXP-AC3MM2",
+      "description": "Char dham park",
+      "amount": 150,
+      "paidBy": "pool",
+      "categories": [
+        "Tickets"
+      ],
+      "date": "2026-12-16",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T17:48:51.153Z"
     }
   ],
   "transfers": [
