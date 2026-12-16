@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T17:46:34.674Z"
+    "updatedAt": "2026-12-16T17:47:30.825Z"
   },
   "users": [
     {
@@ -335,6 +335,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T17:46:31.853Z"
+    },
+    {
+      "id": "E-TYJVW2A8",
+      "groupId": "EXP-AC3MM2",
+      "description": "Thupka and lassi",
+      "amount": 110,
+      "paidBy": "U-RASZD968",
+      "categories": [
+        "Food"
+      ],
+      "date": "2026-12-16",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T17:47:29.231Z"
     }
   ],
   "transfers": [
