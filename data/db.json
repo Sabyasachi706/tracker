@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T18:03:00.768Z"
+    "updatedAt": "2026-12-16T18:04:10.063Z"
   },
   "users": [
     {
@@ -457,6 +457,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T18:01:51.030Z"
+    },
+    {
+      "id": "E-UT2RYUYR",
+      "groupId": "EXP-AC3MM2",
+      "description": "Tea in way to pelling",
+      "amount": 60,
+      "paidBy": "pool",
+      "categories": [
+        "Food"
+      ],
+      "date": "2026-12-16",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T18:04:08.356Z"
     }
   ],
   "transfers": [
