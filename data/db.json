@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T18:10:08.336Z"
+    "updatedAt": "2026-12-16T18:23:47.389Z"
   },
   "users": [
     {
@@ -474,6 +474,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T18:04:08.356Z"
+    },
+    {
+      "id": "E-CVZR65YN",
+      "groupId": "EXP-AC3MM2",
+      "description": "Dry food",
+      "amount": 400,
+      "paidBy": "pool",
+      "categories": [
+        "Food"
+      ],
+      "date": "2026-12-13",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T18:23:45.727Z"
     }
   ],
   "transfers": [
