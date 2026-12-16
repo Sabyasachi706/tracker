@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T18:01:52.675Z"
+    "updatedAt": "2026-12-16T18:03:00.768Z"
   },
   "users": [
     {
@@ -471,6 +471,18 @@
       "date": "2026-12-10",
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-10T11:12:58.711Z"
+    },
+    {
+      "id": "T-FWKKK7S6",
+      "groupId": "EXP-AC3MM2",
+      "from": "pool",
+      "to": "U-RASZD968",
+      "amount": 200,
+      "purpose": "other",
+      "note": "Lend to someone and he paid online",
+      "date": "2026-12-16",
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T18:02:58.969Z"
     }
   ]
 }
