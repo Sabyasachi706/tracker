@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T17:43:57.277Z"
+    "updatedAt": "2026-12-16T17:45:10.768Z"
   },
   "users": [
     {
@@ -292,6 +292,20 @@
       "advanceOf": "E-L6NQNX6F",
       "createdBy": "U-SSCZZ7C7",
       "createdAt": "2026-12-16T17:43:55.732Z"
+    },
+    {
+      "id": "E-URASMUQD",
+      "groupId": "EXP-AC3MM2",
+      "description": "Fueling and lunch to driver 2nd day",
+      "amount": 5000,
+      "paidBy": "U-SSCZZ7C7",
+      "categories": [
+        "Cab"
+      ],
+      "date": "2026-12-16",
+      "advanceOf": "E-L6NQNX6F",
+      "createdBy": "U-SSCZZ7C7",
+      "createdAt": "2026-12-16T17:45:08.814Z"
     }
   ],
   "transfers": [
