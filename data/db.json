@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T17:54:58.347Z"
+    "updatedAt": "2026-12-16T17:55:51.035Z"
   },
   "users": [
     {
@@ -382,6 +382,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T17:54:56.346Z"
+    },
+    {
+      "id": "E-CSSFE3WR",
+      "groupId": "EXP-AC3MM2",
+      "description": "Protein bar and kurkure",
+      "amount": 120,
+      "paidBy": "pool",
+      "categories": [
+        "Food"
+      ],
+      "date": "2026-12-16",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T17:55:49.038Z"
     }
   ],
   "transfers": [
