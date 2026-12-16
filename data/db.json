@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T17:45:42.649Z"
+    "updatedAt": "2026-12-16T17:46:34.674Z"
   },
   "users": [
     {
@@ -320,6 +320,21 @@
       "advanceOf": "E-L6NQNX6F",
       "createdBy": "U-SSCZZ7C7",
       "createdAt": "2026-12-16T17:45:41.648Z"
+    },
+    {
+      "id": "E-6X63M5H8",
+      "groupId": "EXP-AC3MM2",
+      "description": "Budha park ticket",
+      "amount": 240,
+      "paidBy": "U-RASZD968",
+      "categories": [
+        "Tickets"
+      ],
+      "date": "2026-12-16",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T17:46:31.853Z"
     }
   ],
   "transfers": [
