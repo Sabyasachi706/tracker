@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T17:45:10.768Z"
+    "updatedAt": "2026-12-16T17:45:42.649Z"
   },
   "users": [
     {
@@ -306,6 +306,20 @@
       "advanceOf": "E-L6NQNX6F",
       "createdBy": "U-SSCZZ7C7",
       "createdAt": "2026-12-16T17:45:08.814Z"
+    },
+    {
+      "id": "E-TWWS3UN6",
+      "groupId": "EXP-AC3MM2",
+      "description": "Adv to driver 2nd day",
+      "amount": 2000,
+      "paidBy": "U-SSCZZ7C7",
+      "categories": [
+        "Cab"
+      ],
+      "date": "2026-12-16",
+      "advanceOf": "E-L6NQNX6F",
+      "createdBy": "U-SSCZZ7C7",
+      "createdAt": "2026-12-16T17:45:41.648Z"
     }
   ],
   "transfers": [
