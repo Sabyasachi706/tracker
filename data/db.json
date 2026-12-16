@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-15T14:16:06.847Z"
+    "updatedAt": "2026-12-16T17:43:57.277Z"
   },
   "users": [
     {
@@ -278,6 +278,20 @@
       "advanceOf": "E-L6NQNX6F",
       "createdBy": "U-CCRQ3WBY",
       "createdAt": "2026-12-15T14:16:05.856Z"
+    },
+    {
+      "id": "E-W2K6JKA3",
+      "groupId": "EXP-AC3MM2",
+      "description": "Gangtok Hotel 2nd day",
+      "amount": 3000,
+      "paidBy": "U-SSCZZ7C7",
+      "categories": [
+        "Hotel"
+      ],
+      "date": "2026-12-16",
+      "advanceOf": "E-L6NQNX6F",
+      "createdBy": "U-SSCZZ7C7",
+      "createdAt": "2026-12-16T17:43:55.732Z"
     }
   ],
   "transfers": [
