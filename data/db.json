@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-16T17:48:52.764Z"
+    "updatedAt": "2026-12-16T17:54:58.347Z"
   },
   "users": [
     {
@@ -367,6 +367,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T17:48:51.153Z"
+    },
+    {
+      "id": "E-5C9TUBW9",
+      "groupId": "EXP-AC3MM2",
+      "description": "Ac waiting hall NJP",
+      "amount": 150,
+      "paidBy": "pool",
+      "categories": [
+        "Utilities"
+      ],
+      "date": "2026-12-16",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-16T17:54:56.346Z"
     }
   ],
   "transfers": [
