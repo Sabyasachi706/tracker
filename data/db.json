@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-17T12:09:59.830Z"
+    "updatedAt": "2026-12-17T13:11:54.512Z"
   },
   "users": [
     {
@@ -548,6 +548,21 @@
       "totalCost": null,
       "createdBy": "U-CCRQ3WBY",
       "createdAt": "2026-12-17T12:09:57.202Z"
+    },
+    {
+      "id": "E-X7W22NDV",
+      "groupId": "EXP-AC3MM2",
+      "description": "Lunch",
+      "amount": 310,
+      "paidBy": "U-RASZD968",
+      "categories": [
+        "Food"
+      ],
+      "date": "2026-12-17",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-17T13:11:53.511Z"
     }
   ],
   "transfers": [
