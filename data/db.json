@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-17T12:02:12.677Z"
+    "updatedAt": "2026-12-17T12:07:58.925Z"
   },
   "users": [
     {
@@ -503,6 +503,21 @@
       "advanceOf": "E-L6NQNX6F",
       "createdBy": "U-SSCZZ7C7",
       "createdAt": "2026-12-17T12:02:10.206Z"
+    },
+    {
+      "id": "E-BG76Q8DJ",
+      "groupId": "EXP-AC3MM2",
+      "description": "Sky walk ticket",
+      "amount": 300,
+      "paidBy": "pool",
+      "categories": [
+        "Tickets"
+      ],
+      "date": "2026-12-17",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-CCRQ3WBY",
+      "createdAt": "2026-12-17T12:07:56.406Z"
     }
   ],
   "transfers": [
