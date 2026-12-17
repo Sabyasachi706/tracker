@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-17T13:11:54.512Z"
+    "updatedAt": "2026-12-17T13:12:28.377Z"
   },
   "users": [
     {
@@ -563,6 +563,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-17T13:11:53.511Z"
+    },
+    {
+      "id": "E-JCNCWGL6",
+      "groupId": "EXP-AC3MM2",
+      "description": "Murgi farm",
+      "amount": 300,
+      "paidBy": "U-RASZD968",
+      "categories": [
+        "Tickets"
+      ],
+      "date": "2026-12-17",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-17T13:12:27.162Z"
     }
   ],
   "transfers": [
