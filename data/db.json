@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-18T17:08:04.783Z"
+    "updatedAt": "2026-12-18T17:08:21.366Z"
   },
   "users": [
     {
@@ -624,6 +624,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-18T17:08:03.716Z"
+    },
+    {
+      "id": "E-ZTU9JHJN",
+      "groupId": "EXP-AC3MM2",
+      "description": "Chips at river viewpoint",
+      "amount": 50,
+      "paidBy": "pool",
+      "categories": [
+        "Food"
+      ],
+      "date": "2026-12-18",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-CCRQ3WBY",
+      "createdAt": "2026-12-18T17:08:20.186Z"
     }
   ],
   "transfers": [
