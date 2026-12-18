@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-18T17:10:44.735Z"
+    "updatedAt": "2026-12-18T17:25:34.913Z"
   },
   "users": [
     {
@@ -695,6 +695,18 @@
       "date": "2026-12-16",
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-16T18:02:58.969Z"
+    },
+    {
+      "id": "T-X4N8FXX5",
+      "groupId": "EXP-AC3MM2",
+      "from": "pool",
+      "to": "U-CCRQ3WBY",
+      "amount": 750,
+      "purpose": "other",
+      "note": "Bought stall",
+      "date": "2026-12-18",
+      "createdBy": "U-CCRQ3WBY",
+      "createdAt": "2026-12-18T17:25:33.218Z"
     }
   ]
 }
