@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-17T13:12:28.377Z"
+    "updatedAt": "2026-12-18T17:05:19.059Z"
   },
   "users": [
     {
@@ -578,6 +578,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-17T13:12:27.162Z"
+    },
+    {
+      "id": "E-TB4PC48E",
+      "groupId": "EXP-AC3MM2",
+      "description": "Momo",
+      "amount": 60,
+      "paidBy": "U-RASZD968",
+      "categories": [
+        "Food"
+      ],
+      "date": "2026-12-18",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-18T17:05:16.814Z"
     }
   ],
   "transfers": [
