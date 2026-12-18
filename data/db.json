@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-18T17:25:34.913Z"
+    "updatedAt": "2026-12-18T17:26:19.194Z"
   },
   "users": [
     {
@@ -669,6 +669,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-18T17:10:43.497Z"
+    },
+    {
+      "id": "E-Q2YMALMW",
+      "groupId": "EXP-AC3MM2",
+      "description": "Cab to hotel",
+      "amount": 200,
+      "paidBy": "pool",
+      "categories": [
+        "Cab"
+      ],
+      "date": "2026-12-18",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-CCRQ3WBY",
+      "createdAt": "2026-12-18T17:26:18.032Z"
     }
   ],
   "transfers": [
