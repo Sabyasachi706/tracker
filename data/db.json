@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-18T17:06:51.971Z"
+    "updatedAt": "2026-12-18T17:07:15.296Z"
   },
   "users": [
     {
@@ -264,20 +264,6 @@
       "advanceOf": "E-L6NQNX6F",
       "createdBy": "U-SSCZZ7C7",
       "createdAt": "2026-12-15T14:13:38.490Z"
-    },
-    {
-      "id": "E-7K6WE9K9",
-      "groupId": "EXP-AC3MM2",
-      "description": "Breakfast and lunch",
-      "amount": 800,
-      "paidBy": "U-CCRQ3WBY",
-      "categories": [
-        "Food"
-      ],
-      "date": "2026-12-15",
-      "advanceOf": "E-L6NQNX6F",
-      "createdBy": "U-CCRQ3WBY",
-      "createdAt": "2026-12-15T14:16:05.856Z"
     },
     {
       "id": "E-W2K6JKA3",
