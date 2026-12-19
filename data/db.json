@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-18T17:35:05.356Z"
+    "updatedAt": "2026-12-19T05:59:02.133Z"
   },
   "users": [
     {
@@ -699,6 +699,21 @@
       "totalCost": null,
       "createdBy": "U-SSCZZ7C7",
       "createdAt": "2026-12-18T17:35:04.294Z"
+    },
+    {
+      "id": "E-JQLAU3U8",
+      "groupId": "EXP-AC3MM2",
+      "description": "Gangtok to siliguri",
+      "amount": 720,
+      "paidBy": "U-RASZD968",
+      "categories": [
+        "Travel"
+      ],
+      "date": "2026-12-19",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-19T05:59:00.924Z"
     }
   ],
   "transfers": [
