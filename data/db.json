@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-19T05:59:02.133Z"
+    "updatedAt": "2026-12-19T05:59:27.448Z"
   },
   "users": [
     {
@@ -714,6 +714,21 @@
       "totalCost": null,
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-19T05:59:00.924Z"
+    },
+    {
+      "id": "E-UMM9AQ4A",
+      "groupId": "EXP-AC3MM2",
+      "description": "Breakfast",
+      "amount": 210,
+      "paidBy": "U-RASZD968",
+      "categories": [
+        "Food"
+      ],
+      "date": "2026-12-19",
+      "isAdvance": false,
+      "totalCost": null,
+      "createdBy": "U-RASZD968",
+      "createdAt": "2026-12-19T05:59:26.565Z"
     }
   ],
   "transfers": [
