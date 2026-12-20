@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-20T09:27:32.109Z"
+    "updatedAt": "2026-12-20T19:47:54.732Z"
   },
   "users": [
     {
@@ -806,6 +806,18 @@
       "date": "2026-12-20",
       "createdBy": "U-RASZD968",
       "createdAt": "2026-12-20T09:27:30.782Z"
+    },
+    {
+      "id": "T-E33TBBSK",
+      "groupId": "EXP-AC3MM2",
+      "from": "U-CCRQ3WBY",
+      "to": "U-SSCZZ7C7",
+      "amount": 12687.05,
+      "purpose": "settle",
+      "note": "Bank transfer IMPS",
+      "date": "2026-12-20",
+      "createdBy": "U-SSCZZ7C7",
+      "createdAt": "2026-12-20T19:47:53.739Z"
     }
   ]
 }
