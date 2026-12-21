@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-21T12:57:58.705Z"
+    "updatedAt": "2026-12-21T12:59:37.208Z"
   },
   "users": [
     {
@@ -54,8 +54,9 @@
         "U-SSCZZ7C7",
         "U-CCRQ3WBY"
       ],
-      "status": "open",
-      "createdAt": "2026-12-10T10:47:07.089Z"
+      "status": "settled",
+      "createdAt": "2026-12-10T10:47:07.089Z",
+      "updatedAt": "2026-12-21T12:59:37.208Z"
     }
   ],
   "contributions": [
