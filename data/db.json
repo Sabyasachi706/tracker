@@ -2,7 +2,7 @@
   "meta": {
     "app": "SplitPool",
     "schema": 1,
-    "updatedAt": "2026-12-21T12:59:37.208Z"
+    "updatedAt": "2026-12-22T11:05:20.270Z"
   },
   "users": [
     {
@@ -57,6 +57,18 @@
       "status": "settled",
       "createdAt": "2026-12-10T10:47:07.089Z",
       "updatedAt": "2026-12-21T12:59:37.208Z"
+    },
+    {
+      "id": "EXP-X5TN6W",
+      "name": "Goa trip",
+      "description": "",
+      "currency": "INR",
+      "ownerId": "U-RASZD968",
+      "members": [
+        "U-RASZD968"
+      ],
+      "status": "open",
+      "createdAt": "2026-12-22T11:05:19.161Z"
     }
   ],
   "contributions": [
